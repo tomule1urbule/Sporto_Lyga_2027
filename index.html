@@ -594,7 +594,7 @@ const BONUSES_TEST = [
 /* ===== SEZONAS =====
    TEST_SEASON = true – bandomasis sezonas 2026-10-26 – 2026-11-30.
    Prieš sausio 1 d. pakeisti į false (ir išvalyti bandomuosius duomenis). */
-const TEST_SEASON = true;
+const TEST_SEASON = false;
 const ATHLETES = TEST_SEASON ? ATHLETES_TEST : ATHLETES_REAL;
 const BONUSES = TEST_SEASON ? BONUSES_TEST : BONUSES_REAL;
 const BONUS = Object.fromEntries(BONUSES.map(b=>[b.id,b]));
@@ -606,7 +606,7 @@ const LEAGUE = TEST_SEASON ? "Bandomoji lyga" : "Žiemos lyga";
 const MONTHS = ["sausio","vasario","kovo","balandžio","gegužės","birželio","liepos","rugpjūčio","rugsėjo","spalio","lapkričio","gruodžio"];
 const MONTHS_NOM = ["Sausis","Vasaris","Kovas","Balandis","Gegužė","Birželis","Liepa","Rugpjūtis","Rugsėjis","Spalis","Lapkritis","Gruodis"];
 const $ = id => document.getElementById(id);
-const DATA_KEY = "sl27-data-v3", SEEN_KEY = "sl27-chat-seen-v3";
+const DATA_KEY = "sl27-data-v4", SEEN_KEY = "sl27-chat-seen-v4";
 /* Veiklą galima registruoti tik per LATE_DAYS dienas po jos (pvz., penktadienio – iki sekmadienio) */
 const LATE_DAYS = 2;
 /* Paskutinė diena, kurią dar galima registruoti (po sezono – kovo 31 d.) */
@@ -779,13 +779,13 @@ function renderBoard(all){
     row.innerHTML = `<div class="rank"></div><div class="who"><span class="dot"></span><span class="nm"></span><span class="streak"></span></div>
       <div class="pts"><span class="v"></span><small>TŠK</small></div>
       <div class="bar"><i></i></div><div class="mix"></div>`;
-    row.querySelector(".rank").textContent = rank;
-    if(PRIZES[rank-1]){ const pz = document.createElement("small"); pz.className = "prize"; pz.textContent = `${PRIZES[rank-1]} €`; row.querySelector(".rank").append(pz); row.classList.add("prized"); }
+    row.querySelector(".rank").textContent = r.pts>0 ? rank : "–";
+    if(r.pts>0 && PRIZES[rank-1]){ const pz = document.createElement("small"); pz.className = "prize"; pz.textContent = `${PRIZES[rank-1]} €`; row.querySelector(".rank").append(pz); row.classList.add("prized"); }
     row.querySelector(".dot").style.background = color;
     row.querySelector(".nm").textContent = r.a;
     const st = streakOf(r.a).current;
     if(st >= 2){ row.querySelector(".streak").textContent = `🔥 ${st}`; row.querySelector(".streak").title = `${st} ${plural(st,"diena","dienos","dienų")} iš eilės`; }
-    row.setAttribute("aria-label", `${rank} vieta${PRIZES[rank-1] ? ` (prizas ${PRIZES[rank-1]} €)` : ""}, ${r.a}, ${tsk(r.pts)}${st>=2?`, ${st} ${plural(st,"diena","dienos","dienų")} iš eilės`:""}. Atidaryti statistiką`);
+    row.setAttribute("aria-label", `${r.pts>0 ? rank+" vieta" : "Be vietos"}${r.pts>0 && PRIZES[rank-1] ? ` (prizas ${PRIZES[rank-1]} €)` : ""}, ${r.a}, ${tsk(r.pts)}${st>=2?`, ${st} ${plural(st,"diena","dienos","dienų")} iš eilės`:""}. Atidaryti statistiką`);
     row.querySelector(".v").textContent = fmt(r.pts);
     row.querySelector(".bar i").style.cssText = `width:${r.pts/top*100}%;background:${color}`;
     row.querySelector(".mix").textContent = parts.join(" · ") || "Dar nėra veiklų";
@@ -1490,7 +1490,7 @@ async function removeChat(id){
 }
 
 /* ---------- Prisijungimas (be slaptažodžio): vardas → spalva ---------- */
-const ME_KEY = "sl27-user-v3";   // naujas raktas: visi turi prisijungti iš naujo (vardas + spalva)
+const ME_KEY = "sl27-user-v4";   // naujas raktas: visi turi prisijungti iš naujo (vardas + spalva)
 let pickName = null;
 function showLogin(){ pickName = null; $("login").hidden = false; document.body.style.overflow="hidden"; renderLoginStep(); }
 function renderLoginStep(){

@@ -351,6 +351,49 @@ dialog::backdrop{background:rgba(6,11,16,.55)}
 </style>
 </head>
 <body>
+<!-- Atidarius per Messenger / Facebook / Instagram / Viber naršyklę: Android – automatiškai perkeliame į Chrome; iPhone – siūlome atidaryti Safari -->
+<div id="inapp" hidden style="position:fixed;inset:0;z-index:9999;background:#0b1020;color:#f1e9d8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 22px;font:16px/1.5 -apple-system,Segoe UI,Roboto,sans-serif">
+  <img src="icon-192.png" alt="" width="84" height="84" style="border-radius:20px;margin-bottom:18px">
+  <div style="font-weight:800;font-size:24px;line-height:1.2;margin-bottom:10px">Atidaryk naršyklėje</div>
+  <div id="inapp-txt" style="color:#b9b2a5;max-width:340px;margin-bottom:22px"></div>
+  <a id="inapp-btn" href="#" style="display:block;width:100%;max-width:320px;padding:15px 18px;border-radius:14px;background:#e0c084;color:#0b1020;font-weight:800;text-decoration:none;font-size:17px;margin-bottom:12px"></a>
+  <button id="inapp-copy" type="button" style="width:100%;max-width:320px;padding:13px 18px;border-radius:14px;border:1px solid #e0c084;background:transparent;color:#e0c084;font-weight:700;font-size:16px;margin-bottom:22px">Kopijuoti nuorodą</button>
+  <div id="inapp-how" style="color:#b9b2a5;font-size:14px;max-width:340px"></div>
+  <button id="inapp-skip" type="button" style="margin-top:22px;background:none;border:0;color:#7d7769;font-size:13px;text-decoration:underline">Tęsti čia (neįdiegsi programėlės)</button>
+</div>
+<script>
+(function(){
+  var ua = navigator.userAgent || "";
+  if(!/FBAN|FBAV|FB_IAB|FBIOS|FB4A|Messenger|Instagram|Viber|Snapchat|Line\//i.test(ua)) return;
+  try{ if(sessionStorage.getItem("sl27-inapp-skip")) return; }catch(_){}
+  var url = location.href.split("#")[0].replace(/[?&]ia=1/,"");
+  var android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua);
+  var intent = "intent://" + url.replace(/^https?:\/\//,"") + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(url + (url.indexOf("?")<0?"?":"&") + "ia=1") + ";end";
+  if(android && !/[?&]ia=1/.test(location.search)){ location.href = intent; }
+  function show(){
+    var box = document.getElementById("inapp"); if(!box) return;
+    box.hidden = false; box.style.display = "flex";
+    var btn = document.getElementById("inapp-btn");
+    if(ios){
+      document.getElementById("inapp-txt").textContent = "Programėlę galima įsidiegti tik atidarius ją Safari naršyklėje.";
+      btn.textContent = "Atidaryti Safari"; btn.href = "x-safari-" + url;
+      document.getElementById("inapp-how").innerHTML = "Jei neatsidarė: paspausk <b>⋯</b> arba <b>⇪</b> viršuje ar apačioje ir pasirink <b>„Atidaryti naršyklėje“</b> (Open in Safari / Open in browser).";
+    } else {
+      document.getElementById("inapp-txt").textContent = "Programėlę galima įsidiegti tik atidarius ją Chrome naršyklėje.";
+      btn.textContent = "Atidaryti Chrome"; btn.href = intent;
+      document.getElementById("inapp-how").innerHTML = "Jei neatsidarė: paspausk <b>⋮</b> viršuje dešinėje ir pasirink <b>„Atidaryti naršyklėje“</b> (Open in Chrome / Open in browser).";
+    }
+    document.getElementById("inapp-copy").onclick = function(){
+      var b = this;
+      function ok(){ b.textContent = "Nukopijuota – įklijuok į " + (ios ? "Safari" : "Chrome"); }
+      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(ok, function(){ prompt("Nukopijuok nuorodą:", url); }); }
+      else prompt("Nukopijuok nuorodą:", url);
+    };
+    document.getElementById("inapp-skip").onclick = function(){ try{ sessionStorage.setItem("sl27-inapp-skip","1"); }catch(_){} box.hidden = true; box.style.display = "none"; };
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", show); else show();
+})();
+</script>
 <header class="band">
   <div class="wrap top">
     <div class="brand">

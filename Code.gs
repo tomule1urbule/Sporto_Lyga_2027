@@ -7,7 +7,7 @@
 
 const SHEET_NAME = 'Veiklos';
 // Tikrosios lygos dalyviai (turi sutapti su ATHLETES_REAL programėlėje)
-const ATHLETES = ['Dzimis', 'Justas', 'Dainius', 'Vyga', 'Tomas', 'Paulius', 'Kamilė', 'Eduardas', 'Mariukas', 'Erika'];
+const ATHLETES = ['Dzimis', 'Justas', 'Dainius', 'Vyga', 'Tomas', 'Paulius', 'Kamilė', 'Eduardas', 'Mariukas', 'Erika', 'Egis'];
 // Veiklų sąrašas tikrinamas programėlėje, todėl keičiant veiklas šio kodo keisti nereikia.
 const HEADERS = ['id', 'athlete', 'sport', 'amount', 'date', 'note', 'createdAt', 'reactions', 'minutes', 'image'];
 const REACTIONS = ['💪', '🤯', '🖕', '👍'];

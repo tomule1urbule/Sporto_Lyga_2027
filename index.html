@@ -578,8 +578,9 @@ const BONUSES_REAL = [
   {id:"b22", date:"2027-01-22", kind:"claim", confirm:true, pts:5, title:"Alus už Žalgirį", desc:"Žalgiris žaidžia su Virtus – išgerk bent vieną alaus už Žalgirio pergalę.", field:"Alus", button:"Išgėriau alaus 🍺", photo:"Pridėk nuotrauką su alumi 🍺", min:1},
   {id:"b23", date:"2027-02-14", kind:"auto",  pts:10, title:"Dvigubas Valentinas",   desc:"Atlik bent 2 skirtingas veiklas tą pačią dieną (pvz., bėgimas ir sporto salė; du ėjimai nesiskaito).", rule:{type:"sports", min:2}},
   {id:"b24", date:"2027-02-16", kind:"claim", pts:10, title:"16K žingsnių Lietuvai",       desc:"Vasario 16-ąją surink bent 16 000 žingsnių (pagal laikrodį ar telefoną).", field:"Žingsniai", unitLabel:"žingsnių", photo:"Pridėk žingsnių ekrano nuotrauką (iš laikrodžio ar telefono).", min:16000, max:200000},
+  {id:"b26", date:"2027-02-27", end:"2027-02-28", kind:"auto", pts:10, title:"Baseino savaitgalis", desc:"Vasario 27 arba 28 d. nuplauk bent 1 km per dieną. Bonusas skiriamas vieną kartą.", rule:{type:"km", sports:["swim"], min:1}},
   {id:"b25", date:"2027-03-11", kind:"auto",  pts:10, title:"Laisvės 90 minučių",            desc:"Bent 90 min. vienos veiklos metu (vienas įrašas, bet kokia veikla).", rule:{type:"singleMinutes", min:90}},
-  {id:"b26", date:"2027-03-31", kind:"auto",  pts:10, title:"Foto finišas",          desc:"Paskutinę dieną nuplauk bent 1 km.", rule:{type:"km", sports:["swim"], min:1}},
+  {id:"b27", date:"2027-03-31", kind:"claim", pts:10, title:"Foto finišas",          desc:"Paskutinę lygos dieną surink bent 30 000 žingsnių (pagal laikrodį ar telefoną).", field:"Žingsniai", unitLabel:"žingsnių", photo:"Pridėk žingsnių ekrano nuotrauką (iš laikrodžio ar telefono).", min:30000, max:200000},
 ];
 /* Bandomojo sezono bonusai (26.10–30.11) – tie patys tipai kaip tikrojo sezono */
 const BONUSES_TEST = [
@@ -641,7 +642,12 @@ function amountText(sport, amount){ const s = SPORT[sport]; if(!s) return ""; re
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(_){ return null; } }
 function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(_){} }
 function activeBonuses(){ return BONUSES; }
-function bonusOn(date){ return activeBonuses().find(b=>b.date===date) || null; }
+/* Bonusas gali trukti kelias dienas (end) – tada skiriamas vieną kartą, pirmą dieną, kai įvykdoma sąlyga */
+function bEnd(b){ return b.end || b.date; }
+function inB(b, d){ return d >= b.date && d <= bEnd(b); }
+function bDates(b){ const o=[]; for(let d=b.date; d<=bEnd(b); d=addDays(d,1)) o.push(d); return o; }
+function bDateText(b){ if(!b.end) return prettyDate(b.date); const [,m1,d1]=b.date.split("-").map(Number), [,m2,d2]=b.end.split("-").map(Number); return m1===m2 ? `${MONTHS[m1-1]} ${d1}–${d2} d.` : `${prettyDate(b.date)} – ${prettyDate(b.end)}`; }
+function bonusOn(date){ return activeBonuses().find(b=>inB(b,date)) || null; }
 
 /* ---------- Duomenys (Google Sheets per Apps Script) ---------- */
 async function apiLoad(){
@@ -707,8 +713,8 @@ function sportEntries(){ return entries.filter(e=>e.sport!=="bonus" && !tooShort
 function autoBonusAwards(){
   const out = [];
   for(const b of activeBonuses().filter(b=>b.kind==="auto")){
-    for(const a of ATHLETES){
-      const day = sportEntries().filter(e=>e.athlete===a && e.date===b.date);
+    for(const a of ATHLETES) for(const bd of bDates(b)){
+      const day = sportEntries().filter(e=>e.athlete===a && e.date===bd);
       if(!day.length) continue;
       let ok = false, r = b.rule;
       if(r.type==="km") ok = day.filter(e=>r.sports.includes(e.sport)).reduce((s,e)=>s+e.amount,0) >= r.min;
@@ -717,7 +723,7 @@ function autoBonusAwards(){
       if(r.type==="points") ok = day.reduce((s,e)=>s+pointsOf(e.sport,e.amount),0) >= r.min;
       if(r.type==="dayMinutes") ok = day.reduce((s,e)=>s+durOf(e),0) >= r.min;
       if(r.type==="singleMinutes") ok = day.some(e=>durOf(e) >= r.min);
-      if(ok) out.push({athlete:a, date:b.date, b});
+      if(ok){ out.push({athlete:a, date:bd, b}); break; }
     }
   }
   return out;
@@ -800,7 +806,7 @@ function renderBoard(all){
 function renderBonusCard(all){
   const sec = $("bonus-sec"), t = todayStr(), y = addDays(t,-1);
   const bs = activeBonuses();
-  const today = bs.find(b=>b.date===t);
+  const today = bs.find(b=>inB(b,t));
   const lateClaim = !today && bs.find(b=>b.date===y && b.kind==="claim");
   const b = today || lateClaim;
   if(bonusImage && (!b || bonusImage.bid!==b.id)) bonusImage = null;
@@ -815,7 +821,7 @@ function renderBonusCard(all){
   const card = document.createElement("div");
   card.className = "bonus" + (live ? "" : " later");
   const eb = document.createElement("div"); eb.className = "eyebrow2";
-  eb.textContent = today ? `★ Šiandien bonuso diena · +${tsk(b.pts)}` : lateClaim ? `★ Vakar buvo bonuso diena · +${tsk(b.pts)}` : `★ Kita bonuso diena · ${prettyDate(b.date)} · +${tsk(b.pts)}`;
+  eb.textContent = today ? (b.end ? `★ Bonuso savaitgalis · ${bDateText(b)} · +${tsk(b.pts)}` : `★ Šiandien bonuso diena · +${tsk(b.pts)}`) : lateClaim ? `★ Vakar buvo bonuso diena · +${tsk(b.pts)}` : `★ Kita bonuso diena · ${prettyDate(b.date)} · +${tsk(b.pts)}`;
   const h = document.createElement("h3"); h.textContent = b.title;
   const p = document.createElement("p"); p.textContent = b.desc;
   card.append(eb,h,p);
@@ -887,17 +893,17 @@ function renderCalendar(all){
   const grid = $("cal-grid"); grid.innerHTML = "";
   ["Pr","An","Tr","Kt","Pn","Št","Sk"].forEach(w=>{ const d=document.createElement("div"); d.className="wd"; d.textContent=w; grid.append(d); });
   const first = new Date(Y, M-1, 1), lead = (first.getDay()+6)%7, days = new Date(Y, M, 0).getDate();
-  const nb = activeBonuses().filter(b=>b.date >= t).sort((a,b)=>a.date.localeCompare(b.date))[0];
-  const nextB = nb ? nb.date : null;
+  const nb = activeBonuses().filter(b=>bEnd(b) >= t).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  const isNext = ds => !!(nb && inB(nb,ds) && ds >= t);
   const byDay = {};
   for(const it of all){ (byDay[it.date] ||= new Set()).add(it.athlete); }
   for(let k=0;k<lead;k++){ const d=document.createElement("div"); d.className="day out"; grid.append(d); }
   for(let d=1; d<=days; d++){
     const ds = `${Y}-${String(M).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
     const btn = document.createElement("button"); btn.type = "button";
-    btn.className = "day" + (ds===t?" today":"") + (ds>t?" future":"") + (bonusOn(ds)?" bonusday":"") + (ds===nextB?" nextbonus":"") + (ds===calSel?" sel":"");
+    btn.className = "day" + (ds===t?" today":"") + (ds>t?" future":"") + (bonusOn(ds)?" bonusday":"") + (isNext(ds)?" nextbonus":"") + (ds===calSel?" sel":"");
     const who = byDay[ds] ? active().filter(a=>byDay[ds].has(a)) : [];
-    btn.setAttribute("aria-label", `${prettyDate(ds)}${bonusOn(ds)?(ds===nextB?", artimiausia bonuso diena":", bonuso diena"):""}${who.length?", sportavo: "+who.join(", "):""}`);
+    btn.setAttribute("aria-label", `${prettyDate(ds)}${bonusOn(ds)?(isNext(ds)?", artimiausia bonuso diena":", bonuso diena"):""}${who.length?", sportavo: "+who.join(", "):""}`);
     btn.innerHTML = `<span class="dn">${d}</span><span class="dots"></span>`;
     const dots = btn.querySelector(".dots");
     who.forEach(a=>{ const i=document.createElement("i"); i.style.background=col(a); dots.append(i); });
@@ -925,9 +931,9 @@ function renderCalendar(all){
 function bonusBox(b, all, t){
   const box = document.createElement("div"); box.className = "bbox";
   const got = ATHLETES.filter(a=>all.some(i=>i.kind==="bonus" && i.athlete===a && i.b.id===b.id));
-  const how = b.kind==="auto" ? "Užskaitoma automatiškai pagal tą dieną užregistruotas veiklas." : (b.confirm ? "Pažymėk bonuso kortelėje programėlės viršuje – tą arba kitą dieną." : `Įvesk savo rezultatą (${b.field.toLowerCase()}) bonuso kortelėje programėlės viršuje – tą arba kitą dieną.`);
+  const how = b.kind==="auto" ? (b.end ? `Užskaitoma automatiškai pagal ${bDateText(b)} užregistruotas veiklas (užtenka vienos dienos).` : "Užskaitoma automatiškai pagal tą dieną užregistruotas veiklas.") : (b.confirm ? "Pažymėk bonuso kortelėje programėlės viršuje – tą arba kitą dieną." : `Įvesk savo rezultatą (${b.field.toLowerCase()}) bonuso kortelėje programėlės viršuje – tą arba kitą dieną.`);
   box.innerHTML = '<div class="bk"></div><div class="bt"></div><div class="bd"></div><div class="bh"></div><div class="bg"></div>';
-  box.querySelector(".bk").textContent = `★ Bonuso diena · +${tsk(b.pts)}`;
+  box.querySelector(".bk").textContent = `★ ${b.end ? "Bonuso savaitgalis · "+bDateText(b) : "Bonuso diena"} · +${tsk(b.pts)}`;
   box.querySelector(".bt").textContent = b.title;
   box.querySelector(".bd").textContent = b.desc;
   box.querySelector(".bh").textContent = how;
@@ -992,7 +998,7 @@ function renderRules(){
   for(const b of BONUSES){
     const li = document.createElement("li");
     li.innerHTML = '<span class="d"></span><b></b><span class="n" style="font-weight:700;white-space:nowrap"></span><span class="x"></span>';
-    li.querySelector(".d").textContent = prettyDate(b.date);
+    li.querySelector(".d").textContent = bDateText(b);
     li.querySelector("b").textContent = b.title;
     li.querySelector(".n").textContent = `+${b.pts}`;
     li.querySelector(".x").textContent = b.desc + (b.kind==="auto" ? " Užskaitoma automatiškai." : b.confirm ? " Pažymėk bonuso kortelėje programėlės viršuje tą arba kitą dieną." : " Rezultatą įvesk bonuso kortelėje programėlės viršuje tą arba kitą dieną.");

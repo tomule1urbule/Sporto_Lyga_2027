@@ -12,7 +12,7 @@ const ATHLETES = ['Jimiz', 'Justas', 'Dainius', 'Vyga', 'Tomas', 'Paulius', 'Kam
 const HEADERS = ['id', 'athlete', 'sport', 'amount', 'date', 'note', 'createdAt', 'reactions', 'minutes', 'image'];
 const REACTIONS = ['💪', '🤯', '🖕', '👍'];
 // Mažiausia užskaitoma veikla (km arba min.)
-const MINS = { run: 3, walk: 3, bike: 10, swim: 0.3, ibike: 20, gym: 20, padel: 20, basket: 20, games: 20, dance: 20, hiit: 20, martial: 20, xc: 20, ski: 20, hunt: 45 };
+const MINS = { run: 3, walk: 3, bike: 10, swim: 0.3, gym: 20, games: 20, dance: 20, hiit: 20, martial: 20, xc: 20, ski: 20, hunt: 45 };
 
 // Reakcijos saugomos H stulpelyje: "Vardas:emoji,Vardas:emoji"
 function parseReactions_(v) {
@@ -164,7 +164,20 @@ function doGet(e) {
   }));
   const cv = chatSheet_().getDataRange().getValues();
   cv.shift();
-  const messages = cv.filter(r => r[0]).slice(-200).map(r => ({
+  const rowsAll = cv.filter(r => r[0]);
+  // Senesnės žinutės: ?chatBefore=<žinutės id> – grąžinama iki 100 žinučių prieš ją (niekas netrinama)
+  if (e && e.parameter && e.parameter.chatBefore) {
+    const idx = rowsAll.findIndex(r => String(r[0]) === String(e.parameter.chatBefore));
+    const start = idx < 0 ? 0 : Math.max(0, idx - 100);
+    const older = idx < 0 ? [] : rowsAll.slice(start, idx).map(msg_);
+    return json_({ ok: true, messages: older, more: start > 0 });
+  }
+  const messages = rowsAll.slice(-200).map(msg_);
+  return json_({ ok: true, likesV: 1, reactV: 1, colorsV: 1, imgV: 1, actImgV: 1, editV: 1, replyV: 1, olderV: 1, dupV: 1, chatMore: rowsAll.length > 200, colors: colors_(), entries: entries, messages: messages });
+}
+
+function msg_(r) {
+  return {
     likes: String(r[4] || '').split(',').filter(Boolean),
     image: String(r[5] || ''),
     replyTo: String(r[6] || ''),
@@ -172,8 +185,21 @@ function doGet(e) {
     athlete: String(r[1]),
     text: String(r[2] || '').replace(/^'/, ''),
     createdAt: r[3] instanceof Date ? r[3].toISOString() : String(r[3] || '').replace(/^'/, '')
-  }));
-  return json_({ ok: true, likesV: 1, reactV: 1, colorsV: 1, imgV: 1, actImgV: 1, editV: 1, replyV: 1, colors: colors_(), entries: entries, messages: messages });
+  };
+}
+
+// Dublikatai: tas pats žaidėjas, veikla, data, kiekis ir trukmė (bonusas – tas pats bonusas) neleidžiami.
+// skipId – redaguojamas įrašas (su savimi nelyginamas).
+function isDuplicate_(sh, body, c, skipId) {
+  const last = sh.getLastRow();
+  if (last < 2) return false;
+  const rows = sh.getRange(2, 1, last - 1, 9).getValues();
+  const bonusId = String(c.note || '').split(':')[0];
+  return rows.some(r => {
+    if (!r[0] || String(r[0]) === String(skipId || '') || String(r[1]) !== body.athlete || String(r[2]) !== String(body.sport)) return false;
+    if (body.sport === 'bonus') return String(r[5] || '').split(':')[0] === bonusId;
+    return dateStr_(r[4]) === c.date && Math.abs(Number(r[3]) - c.amount) < 1e-9 && Math.round(Number(r[8]) || 0) === Math.round(Number(c.minutes) || 0);
+  });
 }
 
 // Bendras veiklos duomenų tikrinimas (pridedant ir redaguojant)
@@ -209,6 +235,7 @@ function doPost(e) {
     if (body.action === 'add') {
       const c = checkEntry_(body);
       if (c.error) return json_({ ok: false, error: c.error });
+      if (isDuplicate_(sh, body, c, '')) return json_({ ok: false, error: 'duplicate' });
       const amount = c.amount, date = c.date, minutes = c.minutes;
       const id = Utilities.getUuid();
       const image = String(body.image || '');
@@ -226,6 +253,7 @@ function doPost(e) {
       const c = checkEntry_(body);
       if (c.error) return json_({ ok: false, error: c.error });
       if (body.sport === 'bonus') return json_({ ok: false, error: 'sport' });
+      if (isDuplicate_(sh, body, c, body.id)) return json_({ ok: false, error: 'duplicate' });
       const ids = sh.getRange(1, 1, sh.getLastRow(), 2).getValues();
       for (let i = ids.length - 1; i >= 1; i--) {
         if (String(ids[i][0]) !== String(body.id)) continue;

@@ -297,26 +297,33 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-sp
 .msgs li.bot .bubble{background:color-mix(in srgb,#C9930A 9%,var(--surface));border:1px solid color-mix(in srgb,#C9930A 45%,transparent);border-radius:12px;padding:9px 11px}
 .msgs li.bot .nm{color:#B8860B}
 .msgs li.bot .tx{font-size:13.5px;line-height:1.45;white-space:normal}
-.msgs li.bot.recs .bubble{background:radial-gradient(120% 90% at 50% 0%,#2A2410 0%,#10151C 70%);border:1px solid #C9930A;box-shadow:0 0 0 1px rgba(242,194,61,.15),0 6px 18px rgba(201,147,10,.18);color:#F4F1E8}
-.msgs li.bot.recs .tm{color:#9AA3AE}
-.recs .rch{font-family:var(--f-display);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#F2C23D;margin:2px 0 1px;text-align:center}
-.recs .rcd{text-align:center;font-size:11.5px;color:#9AA3AE;margin-bottom:6px}
-.recs .rch::before,.recs .rch::after{content:"✦";margin:0 7px;font-size:10px;vertical-align:2px;opacity:.8}
-.recs .rc{display:flex;align-items:center;gap:9px;padding:9px 9px;margin-top:6px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(242,194,61,.18)}
-.recs .ri{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:19px;background:linear-gradient(160deg,rgba(242,194,61,.35),rgba(201,147,10,.12))}
-.recs .rm{flex:1;min-width:0;display:flex;flex-direction:column}
-.recs .rm small{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#9AA3AE}
-.recs .rm b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
-.recs .rm b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pc,#F2C23D);margin-right:6px;vertical-align:1px;box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
-.recs .rv{text-align:right;display:flex;flex-direction:column;flex:none}
-.recs .rv b{font-family:var(--f-display);font-weight:900;font-size:19px;line-height:1.05;color:#fff;font-variant-numeric:tabular-nums}
-.recs .rv small{font-size:11px;color:#9AA3AE}
+.msgs li.bot.bcard .bubble{background:linear-gradient(180deg,#FFF6DC 0%,#FFFDF6 55%,#fff 100%);border:1px solid #EBCB72;border-radius:14px;padding:10px 12px 9px;box-shadow:0 4px 14px rgba(201,147,10,.10);color:#1d232b}
+.bcard .tx{font-size:13.5px}
+.bcard .bh{text-align:center;font-family:var(--f-display);font-weight:800;font-size:13.5px;letter-spacing:.07em;text-transform:uppercase;color:#A87708;margin-top:2px}
+.bcard .bd{text-align:center;font-size:11.5px;color:#8C8168;margin:1px 0 8px}
+.bcard .br{display:flex;align-items:center;gap:10px;padding:5px 2px;border-top:1px solid #F2E6C4}
+.bcard .bd + .br{border-top:0}
+.bcard .br i{font-style:normal;width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:16px;background:#FCF0CC}
+.bcard .bt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.bcard .bt small{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:#8C8168}
+.bcard .bt > span,.bcard .who{font-weight:650;color:#1d232b}
+.bcard .who{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bcard .who::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pc,#C9930A);margin-right:6px;vertical-align:1px}
+.bcard .bv{text-align:right;display:flex;flex-direction:column;flex:none;line-height:1.15}
+.bcard .bv b{font-family:var(--f-display);font-weight:900;font-size:19px;color:#1d232b;font-variant-numeric:tabular-nums}
+.bcard .bv small{font-size:11px;color:#8C8168}
+.bcard .bt em{font-style:normal;font-size:11.5px;color:#8C8168}
+.bcard .bf{text-align:center;font-weight:700;margin-top:8px;padding-top:7px;border-top:1px solid #F2E6C4}
 .recap .rh{font-family:var(--f-display);font-weight:800;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:#B8860B;margin:2px 0 7px}
 .recap .rl{display:flex;gap:8px;align-items:baseline;padding:4px 0;border-top:1px solid color-mix(in srgb,#C9930A 22%,transparent)}
 .recap .rl:nth-child(2){border-top:0}
 .recap .rl i{font-style:normal;width:20px;flex:none;text-align:center}
 .recap .rl b{font-weight:700}
 .recap .rf{margin-top:7px;font-weight:600}
+.hbtns{display:flex;gap:8px;flex:none}
+.rec-btn{font-style:normal;font-family:inherit;font-size:15px}
+.rec-list .br:first-child{border-top:0}
+.rec-list .bv small{white-space:nowrap}
 .info{width:30px;height:30px;flex:none;border-radius:50%;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:16px;line-height:1;display:grid;place-items:center;padding:0}
 .info:hover{background:var(--ink);color:var(--bg)}
 dialog{border:0;border-radius:8px;padding:18px 18px 12px;width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 48px);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -601,7 +608,7 @@ h2{font-size:17px;letter-spacing:.04em;margin-bottom:8px}
     <section id="finale" aria-label="Sezono rezultatai" hidden></section>
     <section id="bonus-sec" aria-label="Bonuso diena" hidden></section>
     <section aria-labelledby="h-board">
-      <div class="h2row"><h2 id="h-board">Turnyrinė lentelė</h2><span class="seg" role="group" aria-label="Lentelės laikotarpis"><button type="button" id="bm-season" aria-pressed="true">Sezonas</button><button type="button" id="bm-week" aria-pressed="false">Ši savaitė</button></span><button class="info" id="info-btn" type="button" aria-label="Kaip skaičiuojami taškai" title="Kaip skaičiuojami taškai">i</button></div>
+      <div class="h2row"><h2 id="h-board">Turnyrinė lentelė</h2><span class="seg" role="group" aria-label="Lentelės laikotarpis"><button type="button" id="bm-season" aria-pressed="true">Sezonas</button><button type="button" id="bm-week" aria-pressed="false">Ši savaitė</button></span><span class="hbtns"><button class="info rec-btn" id="rec-btn" type="button" aria-label="Lygos rekordai" title="Lygos rekordai">🏆</button><button class="info" id="info-btn" type="button" aria-label="Kaip skaičiuojami taškai" title="Kaip skaičiuojami taškai">i</button></span></div>
       <p class="boardnote" id="board-note" hidden></p>
       <div class="board" id="board"></div>
       <p class="hint">Paspausk ant vardo – pamatysi statistiką.</p>
@@ -700,6 +707,12 @@ h2{font-size:17px;letter-spacing:.04em;margin-bottom:8px}
     <button type="button" data-go="chat" aria-label="Pokalbiai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/></svg><span>Pokalbiai</span><i class="unread" id="chat-dot" hidden></i></button>
   </div>
 </nav>
+
+<dialog class="sheet" id="rec-dlg" aria-labelledby="h-rec">
+  <div class="dlg-head"><h2 id="h-rec">Lygos rekordai</h2><button class="close" id="rec-close" type="button" aria-label="Uždaryti">×</button></div>
+  <p class="sub" style="margin:0 0 6px">Geriausias vienos veiklos rezultatas kiekvienoje sporto šakoje.</p>
+  <div class="bcard rec-list" id="rec-body"></div>
+</dialog>
 
 <dialog class="sheet" id="stats-dlg" aria-labelledby="st-name">
   <div class="dlg-head"><h2 id="st-name"></h2><button class="close" id="stats-close" type="button" aria-label="Uždaryti">×</button></div>
@@ -1563,6 +1576,23 @@ function maybePostRecap(){
     .then(()=>refresh()).catch(()=>{});
 }
 
+/* ---------- Lygos rekordai (langas) ---------- */
+function renderRecordsDlg(){
+  const box = $("rec-body"); box.innerHTML = ""; const sp = sportEntries();
+  let any = false;
+  for(const s of SPORTS){
+    const best = sp.filter(e=>e.sport===s.id).sort((a,b)=>b.amount-a.amount || a.date.localeCompare(b.date))[0];
+    if(!best) continue; any = true;
+    const d = document.createElement("div"); d.className = "br rec";
+    d.innerHTML = '<i></i><span class="bt"><small></small><b class="who"></b></span><span class="bv"><b></b><small></small></span>';
+    d.querySelector("i").textContent = ICON[s.id]; d.querySelector(".bt small").textContent = s.name.split(" /")[0];
+    const n = d.querySelector(".who"); n.textContent = best.athlete; n.style.setProperty("--pc", col(best.athlete));
+    d.querySelector(".bv b").textContent = shortAmt(s.id, best.amount); d.querySelector(".bv small").textContent = prettyDate(best.date);
+    box.append(d);
+  }
+  if(!any){ const p = document.createElement("p"); p.className = "sub"; p.style.margin = "10px 0"; p.textContent = "Rekordų dar nėra – jie atsiras, kai bus užregistruotos pirmosios veiklos."; box.append(p); }
+}
+
 /* ---------- Sezono finalas (nuo balandžio 1 d.) ---------- */
 function longestStreak(name){
   const days = [...activeDays(name)].sort(); let best = 0, cur = 0, prev = null;
@@ -1722,39 +1752,37 @@ function renderChat(){
   if(atBottom) ul.scrollTop = ul.scrollHeight;
 }
 /* Lygos žinutė: 1 eilutė – antraštė, kitos – eilutės su ikona kairėje, paskutinė – palinkėjimas */
-function renderRecords(el, text){
-  el.textContent = ""; const li = el.closest("li"); if(li) li.classList.add("recs");
+function botCard(el, text){
+  el.textContent = ""; const li = el.closest("li"); if(li) li.classList.add("bcard");
   const lines = String(text).split("\n").map(x=>x.trim()).filter(Boolean);
-  const [ht, hd] = lines[0].replace(/^🏆\s*/,"").split(" · ");
-  const h = document.createElement("div"); h.className = "rch"; h.textContent = ht; el.append(h);
-  if(hd){ const d0 = document.createElement("div"); d0.className = "rcd"; d0.textContent = hd; el.append(d0); }
-  for(const ln of lines.slice(1)){
+  const [ht, hd] = lines[0].replace(/^(📊|🏆)\s*/u,"").split(" · ");
+  const h = document.createElement("div"); h.className = "bh"; h.textContent = ht; el.append(h);
+  if(hd){ const d = document.createElement("div"); d.className = "bd"; d.textContent = hd; el.append(d); }
+  return lines.slice(1);
+}
+function renderRecords(el, text){
+  for(const ln of botCard(el, text)){
     const [ic, sport, who, val, was] = ln.split("|");
-    const d = document.createElement("div"); d.className = "rc";
-    d.innerHTML = '<span class="ri"></span><span class="rm"><small></small><b></b></span><span class="rv"><b></b><small></small></span>';
-    d.querySelector(".ri").textContent = ic;
-    d.querySelector(".rm small").textContent = sport;
-    const n = d.querySelector(".rm b"); n.textContent = who; if(ATHLETES.includes(who)) n.style.setProperty("--pc", col(who));
-    d.querySelector(".rv b").textContent = val; d.querySelector(".rv small").textContent = was || "";
+    const d = document.createElement("div"); d.className = "br rec";
+    d.innerHTML = '<i></i><span class="bt"><small></small><b class="who"></b><em></em></span><span class="bv"><b></b></span>';
+    d.querySelector("i").textContent = ic; d.querySelector(".bt small").textContent = sport;
+    const n = d.querySelector(".who"); n.textContent = who; if(ATHLETES.includes(who)) n.style.setProperty("--pc", col(who));
+    d.querySelector(".bv b").textContent = val; d.querySelector(".bt em").textContent = was || "";
     el.append(d);
   }
 }
 function renderBotText(el, text){
   if(String(text).startsWith("🏆")) return renderRecords(el, text);
-  el.textContent = ""; el.classList.add("recap");
-  const lines = String(text).split("\n").map(x=>x.trim()).filter(Boolean);
-  lines.forEach((ln,k)=>{
+  const rows = botCard(el, text);
+  rows.forEach((ln,k)=>{
     const d = document.createElement("div");
-    if(k===0){ d.className = "rh"; d.textContent = ln.replace(/^📊\s*/,""); }
-    else if(k===lines.length-1 && !ln.includes(":")){ d.className = "rf"; d.textContent = ln; }
-    else {
-      const m = ln.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u);
-      d.className = "rl"; const i = document.createElement("i"), t = document.createElement("span");
-      i.textContent = m ? m[1] : "•"; const body = m ? m[2] : ln;
-      const c = body.indexOf(":");
-      if(c > 0 && c < 30){ const b = document.createElement("b"); b.textContent = body.slice(0,c); t.append(b, document.createTextNode(body.slice(c+1))); } else t.textContent = body;
-      d.append(i, t);
-    }
+    const m = ln.match(/^(\p{Extended_Pictographic}️?)\s*(.*)$/u);
+    if(!m || (k===rows.length-1 && !ln.includes(":"))){ d.className = "bf"; d.textContent = ln; el.append(d); return; }
+    const body = m[2], c = body.indexOf(":");
+    d.className = "br"; d.innerHTML = '<i></i><span class="bt"><small></small><span></span></span>';
+    d.querySelector("i").textContent = m[1];
+    if(c > 0 && c < 30){ d.querySelector("small").textContent = body.slice(0,c); d.querySelector(".bt span").textContent = body.slice(c+1).trim(); }
+    else { d.querySelector("small").remove(); d.querySelector(".bt span").textContent = body; }
     el.append(d);
   });
 }
@@ -2092,7 +2120,7 @@ function weekRecords(ws, we){
     const best = mine.filter(e=>e.date >= from && e.date <= we).sort((a,b)=>b.amount-a.amount)[0];
     if(!base || !best || best.amount <= base.amount) continue;
     const name = s.name.split(" /")[0];
-    out.push([best.amount/base.amount, [ICON[s.id], name, best.athlete, shortAmt(s.id,best.amount), `buvo ${shortAmt(s.id,base.amount)}${base.athlete!==best.athlete?" · "+base.athlete:""}`].join("|")]);
+    out.push([best.amount/base.amount, [ICON[s.id], name, best.athlete, shortAmt(s.id,best.amount), `buvo ${shortAmt(s.id,base.amount)} · ${base.athlete}`].join("|")]);
   }
   return out.sort((a,b)=>b[0]-a[0]).slice(0,4).map(x=>x[1]);
 }
@@ -2109,10 +2137,10 @@ function weeklyRecap(all, ws){
   const pos = (arr,a)=>arr.findIndex(x=>x[0]===a)+1;
   const wkE = sportEntries().filter(e=>e.date>=ws && e.date<=we);
   const L = [];
-  L.push(`📊 SAVAITĖS APŽVALGA · ${shortRange(ws)}`);
+  L.push(`📊 Savaitės apžvalga · ${shortRange(ws)}`);
   L.push("");
   if(w.length){ L.push(`🥇 Nugalėtojas: ${w[0][0]} – ${fmt(Math.round(w[0][1]*10)/10)} tšk.`);
-    if(w[1]) L.push(`🥈 ${w[1][0]} ${fmt(Math.round(w[1][1]*10)/10)}${w[2]?" · 🥉 "+w[2][0]+" "+fmt(Math.round(w[2][1]*10)/10):""}`); }
+    if(w[1]) L.push(`🥈 ${w[2]?"2–3 vieta":"2 vieta"}: ${w[1][0]} ${fmt(Math.round(w[1][1]*10)/10)}${w[2]?" · "+w[2][0]+" "+fmt(Math.round(w[2][1]*10)/10):""}`); }
   if(before.some(x=>x[1]>0)){
     const mv = ACT.filter(a=>after.find(x=>x[0]===a)[1]>0).map(a=>[a,pos(before,a)-pos(after,a)]).sort((x,y)=>y[1]-x[1])[0];
     if(mv && mv[1]>0) L.push(`🚀 Pakilo daugiausiai: ${mv[0]} (${pos(before,mv[0])} → ${pos(after,mv[0])} vieta)`);
@@ -2123,11 +2151,9 @@ function weeklyRecap(all, ws){
   const top = days.filter(d=>d[1]===days[0][1] && d[1]>0).map(d=>d[0]);
   const km = wkE.filter(e=>SPORT[e.sport].unit==="km").reduce((s,e)=>s+e.amount,0), h = wkE.reduce((s,e)=>s+durOf(e),0)/60;
   L.push(`💪 Visi kartu: ${wkE.length} ${plural(wkE.length,"veikla","veiklos","veiklų")} · ${fmt(Math.round(h))} val. · ${fmt(Math.round(km))} km`);
-  L.push("");
   L.push(`🏁 Sezono top 3: ${after.slice(0,3).map(x=>`${x[0]} ${fmt(x[1])}`).join(" · ")}`);
   const nb = activeBonuses().filter(b=>b.date>we).sort((a,b)=>a.date.localeCompare(b.date))[0];
   if(nb) L.push(`⭐ Kitas bonusas: ${bDateText(nb)} – ${nb.title}`);
-  L.push("");
   L.push("Gero savaitės starto! 💪");
   return L.join("\n");
 }
@@ -2310,6 +2336,11 @@ function setupInstall(){
   $("eyebrow-login").textContent = `${LEAGUE} · ${START.replace(/-/g," ")} – ${END.replace(/-/g," ")}`; }
 try{ const c = JSON.parse(lsGet(DATA_KEY)||"null"); if(c && c.ok) applyData(c); }catch(_){}
 renderRules(); setupForm(); setupActPhoto(); setupChat(); setupLogin(); setupInstall(); setupTabs();
+(()=>{ const d=$("rec-dlg");
+  $("rec-btn").addEventListener("click",()=>{ renderRecordsDlg(); if(d.showModal) d.showModal(); else d.setAttribute("open",""); });
+  $("rec-close").addEventListener("click",()=>d.close ? d.close() : d.removeAttribute("open"));
+  d.addEventListener("click",ev=>{ if(ev.target===d) d.close(); });
+})();
 (()=>{ const d=$("rules-dlg");
   $("info-btn").addEventListener("click",()=>{ if(d.showModal) d.showModal(); else d.setAttribute("open",""); });
   $("rules-close").addEventListener("click",()=>d.close ? d.close() : d.removeAttribute("open"));

@@ -100,9 +100,25 @@ h2{font-family:var(--f-display);font-weight:800;font-size:23px;text-transform:up
 .board.compact .rank{font-size:22px}
 .rank:has(.prize){grid-row:1 / span 3;align-self:start}
 /* Prizinės vietos: švelnus fonas ir aiškesnė riba po paskutinės prizinės vietos */
-.board .row.prized{background:color-mix(in srgb,var(--accent) 5%,transparent);margin:0 -14px;padding-left:14px;padding-right:14px;width:calc(100% + 28px)}
+.board .row.prized{background:none}
+/* Minimalistinė lentelė */
+.board{border:0;background:none;padding:0}
+.board .row{border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.board.compact .row{padding:9px 2px;gap:5px 12px;grid-template-columns:30px minmax(0,1fr) auto}
+.board.compact .rank{font-size:17px;font-weight:700;color:var(--muted)}
+.board .row.lead .rank{color:var(--accent)}
+.board.compact .who{font-size:15.5px;font-weight:600;gap:7px}
+.board .dot{width:8px;height:8px}
+.board.compact .pts{font-size:19px;font-weight:700}
+.board .pts small{display:none}
+.board.compact .bar{height:2px;background:color-mix(in srgb,var(--line) 60%,transparent)}
+.board .bar i{opacity:.85}
+.board .rank .prize{font-size:9px;font-weight:500;color:var(--muted);margin-top:2px}
+.board .row.lead .rank .prize{color:var(--accent)}
+.board .streak{font-size:12px;font-weight:600}
+.board .idle{font-size:11px;font-weight:600;padding:0 6px}
 .row.prized:first-child{border-radius:9px 9px 0 0}
-.row.prize-last{border-bottom:2px solid color-mix(in srgb,var(--accent) 45%,var(--line))}
+.row.prize-last{border-bottom:1.5px dashed color-mix(in srgb,var(--accent) 55%,var(--line))}
 .prize-cut{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:right;padding:4px 0 0}
 .board.compact .who{font-size:15.5px}
 .board.compact .pts{font-size:23px}
@@ -115,6 +131,10 @@ h2{font-family:var(--f-display);font-weight:800;font-size:23px;text-transform:up
 .bar{grid-column:2 / 4;height:5px;background:var(--line);border-radius:3px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:3px;transition:width .5s ease}
 .mix{grid-column:2 / 4;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.mix.icons{display:flex;gap:10px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+.mix.icons .ic{display:inline-flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums}
+.mix.icons .ic i{font-style:normal;font-size:14px;line-height:1}
+.idle{font-size:11.5px;font-weight:700;color:var(--muted);background:color-mix(in srgb,var(--muted) 14%,transparent);border-radius:999px;padding:1px 7px;white-space:nowrap}
 .gap{font-family:var(--f-mono);font-size:11px;color:var(--muted);text-align:right;grid-column:3;grid-row:1}
 
 /* Chart */
@@ -258,6 +278,24 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-sp
 .h2row select{width:auto;font-size:14px;padding:6px 8px}
 .weekrange{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .h2row h2{margin:0}
+.lg-note{font-size:12px;color:var(--muted)}
+.lg-btn{display:inline-flex;align-items:center;gap:5px;background:none;border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:12.5px;color:var(--ink)}
+.lg-btn.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;flex:none}
+.seg button{background:none;border:0;padding:5px 12px;font-size:13px;font-weight:700;color:var(--ink);line-height:1.2}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.boardnote{font-size:12.5px;color:var(--muted);margin:2px 0 8px}
+.who .mvp{font-size:13px;margin-left:2px}
+.msgs li.bot .av{background:linear-gradient(160deg,#F2C23D,#C9930A)!important;color:#1A0A03;font-size:15px}
+.msgs li.bot .bubble{background:color-mix(in srgb,#C9930A 9%,var(--surface));border:1px solid color-mix(in srgb,#C9930A 45%,transparent);border-radius:12px;padding:9px 11px}
+.msgs li.bot .nm{color:#B8860B}
+.msgs li.bot .tx{font-size:13.5px;line-height:1.45;white-space:normal}
+.recap .rh{font-family:var(--f-display);font-weight:800;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:#B8860B;margin:2px 0 7px}
+.recap .rl{display:flex;gap:8px;align-items:baseline;padding:4px 0;border-top:1px solid color-mix(in srgb,#C9930A 22%,transparent)}
+.recap .rl:nth-child(2){border-top:0}
+.recap .rl i{font-style:normal;width:20px;flex:none;text-align:center}
+.recap .rl b{font-weight:700}
+.recap .rf{margin-top:7px;font-weight:600}
 .info{width:30px;height:30px;flex:none;border-radius:50%;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:16px;line-height:1;display:grid;place-items:center;padding:0}
 .info:hover{background:var(--ink);color:var(--bg)}
 dialog{border:0;border-radius:8px;padding:18px 18px 12px;width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 48px);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -348,6 +386,55 @@ dialog::backdrop{background:rgba(6,11,16,.55)}
 .blist .d{font-family:var(--f-mono);font-size:11px;color:var(--accent);white-space:nowrap}
 .blist .x{font-size:12.5px;color:var(--muted);grid-column:2 / 4}
 .dlg-sec{font-family:var(--f-display);font-weight:800;font-size:18px;text-transform:uppercase;margin:18px 0 0}
+
+/* ===== Minimalistinis stilius ===== */
+h2{font-size:17px;letter-spacing:.04em;margin-bottom:8px}
+.card{border:0;border-radius:12px;padding:14px}
+.hint{font-size:12px}
+/* Statistikos kortelės */
+.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tile,.tile{grid-column:auto;background:none;border-radius:0;padding:10px 4px 9px;text-align:center}
+.tile:nth-child(-n+3){border-bottom:1px solid var(--line)}
+.tile:not(:nth-child(3n+1)){border-left:1px solid var(--line)}
+.tile b{font-size:21px;font-weight:800;white-space:nowrap}
+.tile b small{font-family:var(--f-body,inherit);font-size:12px;font-weight:600;color:var(--muted)}
+.tile span{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.st-top{margin:0 0 12px}
+.st-top .big{font-size:34px;font-weight:800}
+.st-top .rk{font-size:12.5px}
+.st-h{font-size:10px;margin:16px 0 6px}
+/* Savaitės lyderis */
+.week{gap:10px}
+.champ .cn{font-size:19px;font-weight:800}
+.champ .cp{font-size:12px}
+.wrow{font-size:13.5px}
+.wrow .wb{height:2px}
+.lastweek{font-size:12px;padding-top:8px}
+/* Lenktynės */
+.chartbox{padding:10px 8px 8px}
+.lg-btn{padding:1px 8px;font-size:12px}
+/* Veiklos */
+.feed{padding:0 12px}
+.feed li{padding:10px 0;gap:1px 10px}
+.feed .t{font-size:14.5px}
+.feed .m{font-size:12px}
+.feed .p{font-size:18px;font-weight:700}
+.react{padding:0 7px;font-size:13px}
+.react.add{border:0;padding:0;font-size:12px}
+/* Forma */
+.preview .val{font-size:30px;font-weight:800}
+.preview .rule{font-size:12px}
+/* Kalendorius */
+.daydetail h3{font-size:16px}
+.daydetail li{font-size:13.5px}
+.primary{font-size:16px;padding:11px;letter-spacing:.05em}
+.calnav b{font-size:17px}
+.calnav button{width:30px;height:30px;font-size:15px}
+/* Pokalbiai */
+.msgs .nm{font-size:13.5px}
+.msgs .tx{font-size:14px}
+.msgs .av{width:26px;height:26px;font-size:13px}
+.like{padding:1px 8px;font-size:12px}
 </style>
 </head>
 <body>
@@ -414,7 +501,7 @@ dialog::backdrop{background:rgba(6,11,16,.55)}
     <h1>Sporto Lyga <span>2027</span></h1>
     <div id="step-name">
       <h2 id="login-h">Kas tu?</h2>
-      <p>Pasirink savo vardą. Jis bus automatiškai pridėtas prie tavo veiklų, bonusų ir žinučių. Šiame įrenginyje vardą įsiminsime.</p>
+      <p>Pasirink savo vardą. Jis bus automatiškai pridėtas prie tavo veiklų, bonusų ir žinučių. <b>Vardą pasirinksi tik vieną kartą</b> – vėliau galėsi keisti tik spalvą.</p>
       <div class="login-grid" id="login-grid"></div>
     </div>
     <div id="step-color" hidden>
@@ -432,7 +519,8 @@ dialog::backdrop{background:rgba(6,11,16,.55)}
   <div class="tab" id="tab-board" data-tab="board">
     <section id="bonus-sec" aria-label="Bonuso diena" hidden></section>
     <section aria-labelledby="h-board">
-      <div class="h2row"><h2 id="h-board">Turnyrinė lentelė</h2><button class="info" id="info-btn" type="button" aria-label="Kaip skaičiuojami taškai" title="Kaip skaičiuojami taškai">i</button></div>
+      <div class="h2row"><h2 id="h-board">Turnyrinė lentelė</h2><span class="seg" role="group" aria-label="Lentelės laikotarpis"><button type="button" id="bm-season" aria-pressed="true">Sezonas</button><button type="button" id="bm-week" aria-pressed="false">Ši savaitė</button></span><button class="info" id="info-btn" type="button" aria-label="Kaip skaičiuojami taškai" title="Kaip skaičiuojami taškai">i</button></div>
+      <p class="boardnote" id="board-note" hidden></p>
       <div class="board" id="board"></div>
       <p class="hint">Paspausk ant vardo – pamatysi statistiką.</p>
     </section>
@@ -570,6 +658,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzSbysdNwLBeLb-04gG1ns0
 /* Bandomojo sezono dalyviai ir tikrosios lygos (nuo sausio 1 d.) dalyviai */
 const ATHLETES_TEST = ["Jimiz","Tomas","Vygantas","Justas","Paulius","Eduardas","Dainius"];
 const ATHLETES_REAL = ["Jimiz","Justas","Dainius","Vyga","Tomas","Paulius","Kamilė","Eduardas","Mariukas","Erika","Egis"];
+const BOT = "Sporto Lyga";
 const PALETTE_NAMES = ["Oranžinė","Mėlyna","Žalia","Violetinė","Geltona","Rožinė","Raudona","Žydra","Ruda","Grafito","Salotinė","Tamsiai mėlyna","Bordo","Koralinė","Alyvinė","Smaragdinė","Alyvuogių","Purpurinė"];
 let PLAYER_COLORS = {}, colorsSupported = true, dataReady = false;
 /* Žaidėjo spalva: pasirinkta (iš lentelės) arba numatytoji, jei ji dar laisva */
@@ -599,6 +688,17 @@ const SPORTS = [
   {id:"hunt",   name:"Medžioklė / žvejyba",         unit:"min", per:60, pts:1.5},
 ];
 const SPORT = Object.fromEntries(SPORTS.map(s=>[s.id,s]));
+const ICON = {run:"🏃", walk:"🚶", bike:"🚴", swim:"🏊", gym:"🏋️", games:"⚽", dance:"💃", hiit:"⚡", martial:"🥊", xc:"🎿", ski:"🏂", hunt:"🎣"};
+/* Trumpas kiekis ikonai: 97 km, 13,5 km, 9 val., 45 min. */
+function shortAmt(id, v){ const s = SPORT[id]; if(s.unit==="km") return (v>=20 ? Math.round(v) : fmt(Math.round(v*10)/10)) + " km"; return v>=60 ? fmt(Math.round(v/60*10)/10)+" val." : Math.round(v)+" min."; }
+/* Kiek pilnų dienų iš eilės žaidėjas nesportavo (šiandiena neskaičiuojama) */
+function idleDays(name){
+  const t = lastLogDay(); if(t < START) return 0;
+  const ds = sportEntries().filter(e=>e.athlete===name && e.date<=t).map(e=>e.date).sort();
+  const from = ds.length ? addDays(ds[ds.length-1],1) : START;
+  let n = 0; for(let d=from; d<t; d=addDays(d,1)) n++;
+  return n;
+}
 /* Mažiausia veikla, kuri užskaitoma (km arba min.) */
 const MINS = {run:3, walk:3, bike:10, swim:0.3, gym:20, games:20, dance:20, hiit:20, martial:20, xc:20, ski:20, hunt:45};
 function minText(id){ const m = MINS[id]; if(m==null) return ""; return id==="swim" ? `${Math.round(m*1000)} m` : SPORT[id].unit==="km" ? `${fmt(m)} km` : `${m} min.`; }
@@ -724,6 +824,7 @@ async function refresh(){
     const n = entries.filter(e=>e.sport!=="bonus").length;
     if(Date.now() > statusHold) $("status").textContent = n ? `${n} ${plural(n,"veikla","veiklos","veiklų")} · atnaujinama automatiškai` : "Laukiama pirmos veiklos";
     renderAll();
+    maybePostRecap();
   }catch(_){
     $("status").textContent = "Nepavyko prisijungti prie lygos. Bandoma iš naujo…";
   }
@@ -736,7 +837,7 @@ function applyData(data){
     olderSupported = data.olderV === 1;
     const fresh = data.messages||[], freshIds = new Set(fresh.map(m=>m && m.id));
     if(!olderMsgs.length) chatMoreServer = !!data.chatMore;
-    messages = [...olderMsgs.filter(m=>!freshIds.has(m.id)), ...fresh].filter(m=>m && m.id && ATHLETES.includes(m.athlete) && (m.text || m.image))
+    messages = [...olderMsgs.filter(m=>!freshIds.has(m.id)), ...fresh].filter(m=>m && m.id && (ATHLETES.includes(m.athlete) || m.athlete===BOT) && (m.text || m.image))
       .map(m=>({...m, likes:(Array.isArray(m.likes)?m.likes:[]).filter(n=>ATHLETES.includes(n))}));
     likesSupported = data.likesV === 1;
     reactSupported = data.reactV === 1;
@@ -807,8 +908,15 @@ function renderClock(){
 }
 
 /* ---------- Turnyrinė lentelė ---------- */
-function renderBoard(all){
+let boardMode = "season";
+function setBoardMode(m){ boardMode = m; $("bm-season").setAttribute("aria-pressed", m==="season"); $("bm-week").setAttribute("aria-pressed", m==="week"); renderAll(); }
+function renderBoard(allIn){
   const ACT = active();
+  const wk = boardMode==="week", ws = weekStart(lastLogDay());
+  const all = wk ? allIn.filter(it=>it.date>=ws && it.date<=addDays(ws,6)) : allIn;
+  const note = $("board-note"); note.hidden = !wk;
+  if(wk) note.textContent = `${shortRange(ws)} · taškai skaičiuojami nuo pirmadienio`;
+  const pw = weekTotals(allIn, addDays(ws,-7)), mvp = (addDays(ws,-7) >= weekStart(START) && pw.length) ? pw[0][0] : null;
   const by = Object.fromEntries(ACT.map(a=>[a,{pts:0,sports:{},bonus:0}]));
   for(const it of all){
     const r = by[it.athlete]; if(!r) continue; r.pts += it.pts;
@@ -822,7 +930,7 @@ function renderBoard(all){
   board.classList.toggle("compact", order.length >= 8);
   if(!order.length){ const p=document.createElement("p"); p.className="sub"; p.style.margin="12px 0"; p.textContent="Dar niekas neprisijungė. Pasirink savo vardą ir spalvą – atsirasi lentelėje."; board.append(p); return; }
   const top = order[0].pts || 1;
-  const shares = prizeShares(order);
+  const shares = wk ? order.map(()=>0) : prizeShares(order);
   let rank = 0, prev = null;
   order.forEach((r,k)=>{
     if(r.pts !== prev){ rank = k+1; prev = r.pts; }
@@ -833,9 +941,9 @@ function renderBoard(all){
     const color = col(r.a);
     const parts = Object.entries(r.sports).sort((x,y)=>y[1].pts-x[1].pts).slice(0,3).map(([id,v])=>SPORT[id].name.split(" /")[0]+" "+amountText(id,v.amount));
     if(r.bonus) parts.push(`★ bonusai +${tsk(r.bonus)}`);
-    row.innerHTML = `<div class="rank"></div><div class="who"><span class="dot"></span><span class="nm"></span><span class="streak"></span></div>
+    row.innerHTML = `<div class="rank"></div><div class="who"><span class="dot"></span><span class="nm"></span><span class="streak"></span><span class="idle" hidden></span></div>
       <div class="pts"><span class="v"></span><small>TŠK</small></div>
-      <div class="bar"><i></i></div><div class="mix"></div>`;
+      <div class="bar"><i></i></div>`;
     row.querySelector(".rank").textContent = r.pts>0 ? rank : "–";
     if(prize > 0){ const pz = document.createElement("small"); pz.className = "prize"; pz.textContent = euro(prize); row.querySelector(".rank").append(pz); row.classList.add("prized"); }
     row.querySelector(".dot").style.background = color;
@@ -845,7 +953,8 @@ function renderBoard(all){
     row.setAttribute("aria-label", `${r.pts>0 ? rank+" vieta" : "Be vietos"}${prize > 0 ? ` (prizas ${euro(prize)})` : ""}, ${r.a}, ${tsk(r.pts)}${st>=2?`, ${st} ${plural(st,"diena","dienos","dienų")} iš eilės`:""}. Atidaryti statistiką`);
     row.querySelector(".v").textContent = fmt(r.pts);
     row.querySelector(".bar i").style.cssText = `width:${r.pts/top*100}%;background:${color}`;
-    row.querySelector(".mix").textContent = parts.join(" · ") || "Dar nėra veiklų";
+    const idl = idleDays(r.a);
+    if(idl >= 3){ const el=row.querySelector(".idle"); el.hidden=false; el.textContent=`💤 ${idl} d.`; el.title=`Nesportavo ${idl} ${plural(idl,"dieną","dienas","dienų")} iš eilės`; }
     board.append(row);
   });
   // Riba tarp prizinių ir kitų vietų
@@ -1015,46 +1124,64 @@ function shiftMonth(n){
 }
 
 /* ---------- Grafikas ---------- */
+let chartPick = null;
 function renderChart(all){
   const t = todayStr();
   const chart = $("chart"), legend = $("legend");
   legend.innerHTML = "";
   const ACT = active();
-  ACT.forEach((a,i)=>{ const s=document.createElement("span"); s.innerHTML='<span class="dot"></span>'; s.firstChild.style.background=col(a); s.append(a); legend.append(s); });
   if(all.length === 0){
     chart.innerHTML = '<div class="empty">Taškų dar nėra. Užregistruok pirmą veiklą ir lenktynės prasidės.</div>';
     return;
   }
   const first = all.reduce((m,e)=>e.date<m?e.date:m, START);
-  const lastDate = t > END ? t : END;
-  const span = Math.max(1, dayDiff(first, lastDate));
-  const last = Math.max(0, Math.min(dayDiff(first, t), span));
+  const lastDate = t > END ? END : t;
+  const span = Math.max(7, dayDiff(first, lastDate));
+  const last = Math.max(0, Math.min(dayDiff(first, lastDate), span));
   const daily = ACT.map(()=>new Array(span+1).fill(0));
   for(const it of all){ const ai = ACT.indexOf(it.athlete); const d = dayDiff(first, it.date); if(ai>=0 && d>=0 && d<=span) daily[ai][d] += it.pts; }
   const cum = daily.map(arr=>{ let s=0; return arr.map(v=>s+=v); });
+  // Ryškiai: top 5, aš ir pasirinktas žaidėjas; kiti – pilki
+  const rank = ACT.map((a,i)=>[i,cum[i][last]]).sort((x,y)=>y[1]-x[1]);
+  if(chartPick && !ACT.includes(chartPick)) chartPick = null;
+  const hi = chartPick ? new Set([ACT.indexOf(chartPick)]) : new Set(rank.slice(0,5).map(r=>r[0]));
   const maxV = Math.max(1, ...cum.map(c=>c[last]));
   const step = niceStep(maxV/4), yMax = Math.ceil(maxV/step)*step;
-  const W=600,H=250,L=40,R=14,T=10,B=26, pw=W-L-R, ph=H-T-B;
+  const W=600,H=320,L=44,R=118,T=14,B=30, pw=W-L-R, ph=H-T-B;
   const x = d => L + d/span*pw, y = v => T + ph - v/yMax*ph;
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sukaupti taškai pagal sportininką">`;
   for(let v=0; v<=yMax+1e-9; v+=step){
     svg += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/>`;
-    svg += `<text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${fmt(v)}</text>`;
+    svg += `<text x="${L-6}" y="${y(v)+5}" text-anchor="end" font-size="14" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${fmt(v)}</text>`;
   }
-  const ticks = [[0, first], [span, lastDate]];
-  if(first < NEWYEAR && dayDiff(first,NEWYEAR) > span*0.15 && dayDiff(NEWYEAR,lastDate) > span*0.15) ticks.splice(1,0,[dayDiff(first,NEWYEAR), NEWYEAR]);
-  ticks.forEach(([d,ds],k)=>{
+  [[0, first], [last, lastDate]].forEach(([d,ds],k)=>{
     const [, m, dd] = ds.split("-").map(Number);
     const l = MONTHS[m-1].charAt(0).toUpperCase()+MONTHS[m-1].slice(1)+" "+dd;
-    svg += `<line x1="${x(d)}" x2="${x(d)}" y1="${T}" y2="${T+ph}" stroke="var(--line)" stroke-dasharray="2 4"/>`;
-    svg += `<text x="${x(d)}" y="${H-6}" text-anchor="${k===0?"start":k===ticks.length-1?"end":"middle"}" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${l}</text>`;
+    svg += `<text x="${x(d)}" y="${H-6}" text-anchor="${k===0?"start":"end"}" font-size="14" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${l}</text>`;
   });
-  cum.forEach((c,i)=>{
-    const pts = c.slice(0,last+1).map((v,d)=>`${x(d).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
-    svg += `<polyline points="${pts}" fill="none" stroke="${col(ACT[i])}" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>`;
-    svg += `<circle cx="${x(last)}" cy="${y(c[last])}" r="3.5" fill="${col(ACT[i])}"/>`;
+  const line = (i, c, w, op) => `<polyline points="${c.slice(0,last+1).map((v,d)=>`${x(d).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${c===null?"":w}" stroke-width="${op}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  cum.forEach((c,i)=>{ if(!hi.has(i)) svg += `<polyline points="${c.slice(0,last+1).map((v,d)=>`${x(d).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--muted)" stroke-opacity=".28" stroke-width="1.5" stroke-linejoin="round"/>`; });
+  // Vardai linijų galuose (nepersidengia)
+  const labs = [...hi].map(i=>({i, y:y(cum[i][last])})).sort((a,b)=>a.y-b.y);
+  for(let k=1;k<labs.length;k++) if(labs[k].y - labs[k-1].y < 20) labs[k].y = labs[k-1].y + 20;
+  const over = labs.length ? labs[labs.length-1].y - (T+ph) : 0; if(over > 0) labs.forEach(l=>l.y -= over);
+  [...hi].forEach(i=>{
+    const c = cum[i], mine = ACT[i]===chartPick;
+    svg += `<polyline points="${c.slice(0,last+1).map((v,d)=>`${x(d).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${col(ACT[i])}" stroke-width="${mine?3.2:2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    svg += `<circle cx="${x(last)}" cy="${y(c[last])}" r="3.8" fill="${col(ACT[i])}"/>`;
+  });
+  labs.forEach(l=>{
+    const a = ACT[l.i];
+    svg += `<line x1="${x(last)+5}" y1="${y(cum[l.i][last])}" x2="${x(last)+12}" y2="${l.y}" stroke="${col(a)}" stroke-width="1"/>`;
+    svg += `<text x="${x(last)+15}" y="${l.y+6}" font-size="17" font-weight="${a===ME?800:700}" fill="${col(a)}" font-family="Inter, sans-serif">${a}</text>`;
   });
   chart.innerHTML = svg + "</svg>";
+  // Top 5 (numatyta) arba vienas pasirinktas žaidėjas
+  const p = document.createElement("span"); p.className = "lg-note"; p.textContent = "Paryškink:"; legend.append(p);
+  const t5 = document.createElement("button"); t5.type="button"; t5.className="lg-btn"+(chartPick?"":" on"); t5.textContent="Top 5";
+  t5.onclick=()=>{ chartPick = null; renderChart(items()); }; legend.append(t5);
+  rank.map(r=>ACT[r[0]]).forEach(a=>{ const bt=document.createElement("button"); bt.type="button"; bt.className="lg-btn"+(a===chartPick?" on":""); bt.innerHTML='<span class="dot"></span>'; bt.firstChild.style.background=col(a); bt.append(a);
+    bt.onclick=()=>{ chartPick = chartPick===a ? null : a; renderChart(items()); }; legend.append(bt); });
 }
 function niceStep(raw){ const p = Math.pow(10, Math.floor(Math.log10(raw||1))); const m = raw/p; return (m<=1?1:m<=2?2:m<=5?5:10)*p; }
 
@@ -1333,6 +1460,20 @@ function renderFeedFilter(){
   const want = '<option value="">Visi</option>' + act.map(a=>`<option>${a}</option>`).join("");
   if(ff.dataset.k !== act.join(",")){ ff.innerHTML = want; ff.dataset.k = act.join(","); ff.value = act.includes(cur) ? cur : ""; }
 }
+document.addEventListener("DOMContentLoaded",()=>{ $("bm-season").onclick=()=>setBoardMode("season"); $("bm-week").onclick=()=>setBoardMode("week"); });
+function maybePostRecap(){
+  if(!chatSupported || !ME || busy) return;
+  const now = new Date(), t = todayStr();
+  const ws = weekStart(t), prev = addDays(ws,-7);
+  if(t === ws && now.getHours() < 8) return;
+  if(prev < weekStart(START) || prev > END) return;
+  const key = "sl27-recap-" + prev;
+  if(messages.some(m=>m.id === "recap-"+prev) || lsGet(key)) return;
+  const all = items();
+  if(!weekTotals(all, prev).length) return;
+  lsSet(key, "1");
+  apiPost({action:"recap", week:prev, text:weeklyRecap(all, prev)}).then(()=>refresh()).catch(()=>{});
+}
 function renderAll(){
   renderFeedFilter();
   const all = items();
@@ -1352,7 +1493,7 @@ function chatTime(iso){
 function renderChat(){
   const ul = $("msgs");
   const act = new Set(active());
-  const sortedAll = messages.filter(m=>act.has(m.athlete)).sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
+  const sortedAll = messages.filter(m=>act.has(m.athlete) || m.athlete===BOT).sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
   const list = sortedAll.slice(-chatLimit);
   const canMore = sortedAll.length > chatLimit || (olderSupported && chatMoreServer);
   const key = chatLimit+"/"+canMore+"/"+loadingOlder+"#"+[...act].join("+")+"#"+list.map(m=>m.id+(m.image?"i":"")+":"+(m.likes||[]).join("+")).join(",")+"|"+ME+"|"+pendingChatDelete+"|"+chatSupported;
@@ -1383,11 +1524,12 @@ function renderChat(){
       li.querySelector(".bubble").insertBefore(q, li.querySelector(".tx"));
     }
     const ci = ATHLETES.indexOf(m.athlete);
-    li.querySelector(".av").style.background = col(m.athlete);
-    li.querySelector(".av").textContent = m.athlete.charAt(0);
+    const bot = m.athlete===BOT; if(bot) li.classList.add("bot");
+    li.querySelector(".av").style.background = bot ? "" : col(m.athlete);
+    li.querySelector(".av").textContent = bot ? "🏆" : m.athlete.charAt(0);
     li.querySelector(".nm").textContent = m.athlete;
     li.querySelector(".tm").textContent = chatTime(m.createdAt);
-    li.querySelector(".tx").textContent = m.text;
+    if(bot) renderBotText(li.querySelector(".tx"), m.text); else li.querySelector(".tx").textContent = m.text;
     if(!m.text) li.querySelector(".tx").remove();
     if(m.image){
       const ib = document.createElement("button"); ib.type="button"; ib.className="imgbtn"; ib.textContent="📷 Rodyti nuotrauką";
@@ -1421,6 +1563,25 @@ function renderChat(){
   }
   if(atBottom) ul.scrollTop = ul.scrollHeight;
 }
+/* Lygos žinutė: 1 eilutė – antraštė, kitos – eilutės su ikona kairėje, paskutinė – palinkėjimas */
+function renderBotText(el, text){
+  el.textContent = ""; el.classList.add("recap");
+  const lines = String(text).split("\n").map(x=>x.trim()).filter(Boolean);
+  lines.forEach((ln,k)=>{
+    const d = document.createElement("div");
+    if(k===0){ d.className = "rh"; d.textContent = ln.replace(/^📊\s*/,""); }
+    else if(k===lines.length-1 && !ln.includes(":")){ d.className = "rf"; d.textContent = ln; }
+    else {
+      const m = ln.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u);
+      d.className = "rl"; const i = document.createElement("i"), t = document.createElement("span");
+      i.textContent = m ? m[1] : "•"; const body = m ? m[2] : ln;
+      const c = body.indexOf(":");
+      if(c > 0 && c < 30){ const b = document.createElement("b"); b.textContent = body.slice(0,c); t.append(b, document.createTextNode(body.slice(c+1))); } else t.textContent = body;
+      d.append(i, t);
+    }
+    el.append(d);
+  });
+}
 /* Įkelia senesnes žinutes. findId – jei nurodyta, kraunama tol, kol randama ta žinutė (atsakymo citatai). */
 async function loadOlder(findId){
   if(loadingOlder) return;
@@ -1436,7 +1597,7 @@ async function loadOlder(findId){
         const r = await fetch(API_URL + "?chatBefore=" + encodeURIComponent(oldest.id) + "&t=" + Date.now());
         const j = await r.json(); if(!j.ok) throw new Error("older");
         const have = new Set(messages.map(m=>m.id));
-        const add = (j.messages||[]).filter(m=>m && m.id && !have.has(m.id) && ATHLETES.includes(m.athlete) && (m.text || m.image))
+        const add = (j.messages||[]).filter(m=>m && m.id && !have.has(m.id) && (ATHLETES.includes(m.athlete) || m.athlete===BOT) && (m.text || m.image))
           .map(m=>({...m, likes:(Array.isArray(m.likes)?m.likes:[]).filter(n=>ATHLETES.includes(n))}));
         olderMsgs = [...add, ...olderMsgs]; messages = [...add, ...messages];
         chatMoreServer = !!j.more; chatLimit += 100;
@@ -1621,8 +1782,11 @@ async function removeChat(id){
 
 /* ---------- Prisijungimas (be slaptažodžio): vardas → spalva ---------- */
 const ME_KEY = "sl27-user-v4";   // naujas raktas: visi turi prisijungti iš naujo (vardas + spalva)
+const ADMIN = "Tomas";            // tik šis žaidėjas gali keisti vardą šiame įrenginyje
 let pickName = null;
-function showLogin(){ pickName = null; $("login").hidden = false; document.body.style.overflow="hidden"; renderLoginStep(); }
+const nameLocked = () => !!ME && ME !== ADMIN;
+function showLogin(){ pickName = nameLocked() ? ME : null; $("login").hidden = false; document.body.style.overflow="hidden"; renderLoginStep(); }
+function closeLogin(){ pickName = null; $("login").hidden = true; document.body.style.overflow=""; }
 function renderLoginStep(){
   $("step-name").hidden = !!pickName; $("step-color").hidden = !pickName;
   if(!pickName){
@@ -1633,12 +1797,16 @@ function renderLoginStep(){
       b.firstChild.style.background = PLAYER_COLORS[a] ? col(a) : "transparent";
       if(!PLAYER_COLORS[a]) b.firstChild.style.boxShadow = "inset 0 0 0 2px currentColor";
       b.lastChild.textContent = a;
-      b.addEventListener("click",()=>{ pickName = a; $("login-msg").textContent = ""; renderLoginStep(); });
+      const claimed = !!PLAYER_COLORS[a] && a !== ME;
+      b.addEventListener("click",()=>{
+        if(claimed && !confirm(`${a} jau pasirinktas kitame telefone. Ar tikrai tai tu?`)) return;
+        pickName = a; $("login-msg").textContent = ""; renderLoginStep(); });
       grid.append(b);
     });
     return;
   }
-  $("color-h").textContent = `${pickName}, pasirink spalvą`;
+  $("color-h").textContent = nameLocked() ? `${pickName}, keisk spalvą` : `${pickName}, pasirink spalvą`;
+  $("color-back").textContent = nameLocked() ? "← Uždaryti" : "← Atgal";
   const wrap = $("swatches"); wrap.innerHTML = "";
   const owner = {}; Object.entries(PLAYER_COLORS).forEach(([n,v])=>owner[Number(v.slice(1))] = n);
   PALETTE_NAMES.forEach((nm,k)=>{
@@ -1674,7 +1842,7 @@ async function chooseColor(name, c){
 }
 function setupLogin(){
   $("logout").addEventListener("click", showLogin);
-  $("color-back").addEventListener("click",()=>{ pickName = null; renderLoginStep(); });
+  $("color-back").addEventListener("click",()=>{ if(nameLocked()) closeLogin(); else { pickName = null; renderLoginStep(); } });
   const saved = lsGet(ME_KEY);
   if(saved && ATHLETES.includes(saved)) login(saved, true);
   else showLogin();
@@ -1684,6 +1852,7 @@ function login(name, silent){
   $("login").hidden = true; document.body.style.overflow="";
   $("whoami").hidden = false;
   $("me-name").textContent = name;
+  $("logout").title = name === ADMIN ? "Keisti vardą ar spalvą" : "Keisti spalvą";
   $("me-dot").style.background = dataReady ? col(name) : "transparent";
   document.querySelectorAll(".posting-as b").forEach(b=>b.textContent = name);
   pendingDelete = null; pendingChatDelete = null; lastChatKey = "";
@@ -1706,6 +1875,38 @@ function weekTotals(all, ws){
   for(const it of all){ if(it.date>=ws && it.date<=we) tot[it.athlete] = (tot[it.athlete]||0) + it.pts; }
   return Object.entries(tot).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0],"lt"));
 }
+/* Pirmadienio savaitės apžvalga (serveryje bus siunčiama automatiškai pirmadienį 8:00) */
+function weeklyRecap(all, ws){
+  const we = addDays(ws,6), ACT = ATHLETES;
+  const w = weekTotals(all, ws);
+  const seasonRank = upTo => { const t={}; for(const a of ACT) t[a]=0; for(const it of all) if(it.date<=upTo && t[it.athlete]!==undefined) t[it.athlete]+=it.pts;
+    return ACT.map(a=>[a,Math.round(t[a]*10)/10]).sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0],"lt")); };
+  const before = seasonRank(addDays(ws,-1)), after = seasonRank(we);
+  const pos = (arr,a)=>arr.findIndex(x=>x[0]===a)+1;
+  const wkE = sportEntries().filter(e=>e.date>=ws && e.date<=we);
+  const L = [];
+  L.push(`📊 SAVAITĖS APŽVALGA · ${shortRange(ws)}`);
+  L.push("");
+  if(w.length){ L.push(`🥇 Nugalėtojas: ${w[0][0]} – ${fmt(Math.round(w[0][1]*10)/10)} tšk.`);
+    if(w[1]) L.push(`🥈 ${w[1][0]} ${fmt(Math.round(w[1][1]*10)/10)}${w[2]?" · 🥉 "+w[2][0]+" "+fmt(Math.round(w[2][1]*10)/10):""}`); }
+  if(before.some(x=>x[1]>0)){
+    const mv = ACT.filter(a=>after.find(x=>x[0]===a)[1]>0).map(a=>[a,pos(before,a)-pos(after,a)]).sort((x,y)=>y[1]-x[1])[0];
+    if(mv && mv[1]>0) L.push(`🚀 Pakilo daugiausiai: ${mv[0]} (${pos(before,mv[0])} → ${pos(after,mv[0])} vieta)`);
+  }
+  const lg = wkE.slice().sort((a,b)=>durOf(b)-durOf(a))[0];
+  if(lg) L.push(`⏱️ Ilgiausia: ${lg.athlete} – ${SPORT[lg.sport].name.split(" /")[0].toLowerCase()} ${durText(durOf(lg))}`);
+  const days = ACT.map(a=>[a,new Set(wkE.filter(e=>e.athlete===a).map(e=>e.date)).size]).sort((x,y)=>y[1]-x[1]);
+  const top = days.filter(d=>d[1]===days[0][1] && d[1]>0).map(d=>d[0]);
+  const km = wkE.filter(e=>SPORT[e.sport].unit==="km").reduce((s,e)=>s+e.amount,0), h = wkE.reduce((s,e)=>s+durOf(e),0)/60;
+  L.push(`💪 Visi kartu: ${wkE.length} ${plural(wkE.length,"veikla","veiklos","veiklų")} · ${fmt(Math.round(h))} val. · ${fmt(Math.round(km))} km`);
+  L.push("");
+  L.push(`🏁 Sezono top 3: ${after.slice(0,3).map(x=>`${x[0]} ${fmt(x[1])}`).join(" · ")}`);
+  const nb = activeBonuses().filter(b=>b.date>we).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  if(nb) L.push(`⭐ Kitas bonusas: ${bDateText(nb)} – ${nb.title}`);
+  L.push("");
+  L.push("Gero savaitės starto! 💪");
+  return L.join("\n");
+}
 function weekWins(all){
   const wins = {}, cur = weekStart(todayStr());
   for(let ws = weekStart(START); ws < cur; ws = addDays(ws,7)){
@@ -1725,7 +1926,7 @@ function renderWeek(all){
   } else {
     const [name, pts] = w[0];
     const ch = document.createElement("div"); ch.className = "champ";
-    ch.innerHTML = '<span class="crown" aria-hidden="true">👑</span><div><div class="cn"></div><div class="cp"></div></div>';
+    ch.innerHTML = '<div><div class="cn"></div><div class="cp"></div></div>';
     ch.querySelector(".cn").textContent = name; ch.querySelector(".cn").style.color = col(name);
     const lead = w[1] ? pts - w[1][1] : 0;
     ch.querySelector(".cp").textContent = `${tsk(pts)} šią savaitę` + (w[1] ? ` · ${fmt(lead)} daugiau nei ${w[1][0]}` : "");
@@ -1778,14 +1979,14 @@ function renderStats(name){
   top.querySelector(".rk").textContent = tsk(total).split(" ").slice(1).join(" ") + (r10(total) > 0 ? ` · ${rank} vieta iš ${ACT.length}` + (prize > 0 ? ` · prizas ${euro(prize)}` : "") : " · dar be vietos");
   body.append(top);
   const tiles = document.createElement("div"); tiles.className = "tiles";
-  const tile = (v,l)=>{ const t=document.createElement("div"); t.className="tile"; t.innerHTML="<b></b><span></span>"; t.firstChild.textContent=v; t.lastChild.textContent=l; tiles.append(t); };
-  tile(st.current ? `🔥 ${st.current}` : "0", plural(st.current,"diena iš eilės","dienos iš eilės","dienų iš eilės"));
-  tile(st.days, plural(st.days,"aktyvi diena","aktyvios dienos","aktyvių dienų") + " iš viso");
-  tile(sp.length, plural(sp.length,"veikla","veiklos","veiklų"));
+  const tile = (v,u,l)=>{ const t=document.createElement("div"); t.className="tile"; t.innerHTML="<b></b><span></span>"; t.firstChild.textContent=v; if(u){ const s=document.createElement("small"); s.textContent=" "+u; t.firstChild.append(s); } t.lastChild.textContent=l; tiles.append(t); };
+  tile(String(st.current), st.current ? "🔥" : "", "iš eilės");
+  tile(String(st.days), "d.", "aktyvios");
+  tile(String(sp.length), "", "veiklos");
   const mins = Math.round(sp.reduce((s,i)=>s+durOf(i.e),0));
-  tile(mins < 60 ? `${mins} min.` : `${fmt(mins/60)} val.`, "aktyvaus laiko");
-  tile(wins ? `👑 ${wins}` : "0", plural(wins,"kartą savaitės lyderis","kartus savaitės lyderis","kartų savaitės lyderis"));
-  tile(fmt(bonusPts), tsk(bonusPts).split(" ").slice(1).join(" ") + " iš bonusų");
+  tile(mins < 60 ? String(mins) : fmt(Math.round(mins/6)/10), mins < 60 ? "min." : "val.", "laikas");
+  tile(String(wins), "", "sav. lyderis");
+  tile(fmt(bonusPts), "", "bonusai");
   body.append(tiles);
   // Savaitės
   const h1 = document.createElement("div"); h1.className = "st-h"; h1.textContent = "Taškai pagal savaites"; body.append(h1);

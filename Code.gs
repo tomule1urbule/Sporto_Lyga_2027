@@ -292,6 +292,23 @@ function doPost(e) {
       return json_({ ok: true, id: id, image: imageId });
     }
 
+    if (body.action === 'recap') {
+      // Savaitės apžvalga: viena per savaitę, tik už praėjusią savaitę, ne anksčiau nei pirmadienį 8:00 (Vilniaus laiku)
+      const week = String(body.week || ''), text = String(body.text || '').trim().slice(0, 2000);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(week) || text.indexOf('📊') !== 0) return json_({ ok: false, error: 'bad' });
+      const tz = 'Europe/Vilnius', now = new Date();
+      const dow = Number(Utilities.formatDate(now, tz, 'u')), hour = Number(Utilities.formatDate(now, tz, 'H'));
+      const today = Utilities.formatDate(now, tz, 'yyyy-MM-dd');
+      const d = new Date(today + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - (dow - 1) - 7);
+      const prev = Utilities.formatDate(d, 'UTC', 'yyyy-MM-dd');
+      if (week !== prev || (dow === 1 && hour < 8)) return json_({ ok: false, error: 'week' });
+      const csh = chatSheet_(), id = 'recap-' + week;
+      const ids = csh.getRange(1, 1, csh.getLastRow(), 1).getValues().map(r => String(r[0]));
+      if (ids.indexOf(id) >= 0) return json_({ ok: true, id: id, exists: true });
+      csh.appendRow([id, 'Sporto Lyga', text, new Date().toISOString(), '', '', '']);
+      return json_({ ok: true, id: id });
+    }
+
     if (body.action === 'like') {
       // Patiktukai saugomi E stulpelyje kaip vardų sąrašas, atskirtas kableliais
       if (ATHLETES.indexOf(body.athlete) < 0) return json_({ ok: false, error: 'athlete' });

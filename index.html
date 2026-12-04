@@ -297,6 +297,20 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-sp
 .msgs li.bot .bubble{background:color-mix(in srgb,#C9930A 9%,var(--surface));border:1px solid color-mix(in srgb,#C9930A 45%,transparent);border-radius:12px;padding:9px 11px}
 .msgs li.bot .nm{color:#B8860B}
 .msgs li.bot .tx{font-size:13.5px;line-height:1.45;white-space:normal}
+.msgs li.bot.recs .bubble{background:radial-gradient(120% 90% at 50% 0%,#2A2410 0%,#10151C 70%);border:1px solid #C9930A;box-shadow:0 0 0 1px rgba(242,194,61,.15),0 6px 18px rgba(201,147,10,.18);color:#F4F1E8}
+.msgs li.bot.recs .tm{color:#9AA3AE}
+.recs .rch{font-family:var(--f-display);font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#F2C23D;margin:2px 0 1px;text-align:center}
+.recs .rcd{text-align:center;font-size:11.5px;color:#9AA3AE;margin-bottom:6px}
+.recs .rch::before,.recs .rch::after{content:"✦";margin:0 7px;font-size:10px;vertical-align:2px;opacity:.8}
+.recs .rc{display:flex;align-items:center;gap:9px;padding:9px 9px;margin-top:6px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(242,194,61,.18)}
+.recs .ri{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:19px;background:linear-gradient(160deg,rgba(242,194,61,.35),rgba(201,147,10,.12))}
+.recs .rm{flex:1;min-width:0;display:flex;flex-direction:column}
+.recs .rm small{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#9AA3AE}
+.recs .rm b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.recs .rm b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pc,#F2C23D);margin-right:6px;vertical-align:1px;box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
+.recs .rv{text-align:right;display:flex;flex-direction:column;flex:none}
+.recs .rv b{font-family:var(--f-display);font-weight:900;font-size:19px;line-height:1.05;color:#fff;font-variant-numeric:tabular-nums}
+.recs .rv small{font-size:11px;color:#9AA3AE}
 .recap .rh{font-family:var(--f-display);font-weight:800;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:#B8860B;margin:2px 0 7px}
 .recap .rl{display:flex;gap:8px;align-items:baseline;padding:4px 0;border-top:1px solid color-mix(in srgb,#C9930A 22%,transparent)}
 .recap .rl:nth-child(2){border-top:0}
@@ -1543,7 +1557,10 @@ function maybePostRecap(){
   const all = items();
   if(!weekTotals(all, prev).length) return;
   lsSet(key, "1");
-  apiPost({action:"recap", week:prev, text:weeklyRecap(all, prev)}).then(()=>refresh()).catch(()=>{});
+  const rec = recordsText(prev);
+  apiPost({action:"recap", week:prev, text:weeklyRecap(all, prev)})
+    .then(()=> rec ? apiPost({action:"recap", week:prev, kind:"records", text:rec}) : null)
+    .then(()=>refresh()).catch(()=>{});
 }
 
 /* ---------- Sezono finalas (nuo balandžio 1 d.) ---------- */
@@ -1705,7 +1722,25 @@ function renderChat(){
   if(atBottom) ul.scrollTop = ul.scrollHeight;
 }
 /* Lygos žinutė: 1 eilutė – antraštė, kitos – eilutės su ikona kairėje, paskutinė – palinkėjimas */
+function renderRecords(el, text){
+  el.textContent = ""; const li = el.closest("li"); if(li) li.classList.add("recs");
+  const lines = String(text).split("\n").map(x=>x.trim()).filter(Boolean);
+  const [ht, hd] = lines[0].replace(/^🏆\s*/,"").split(" · ");
+  const h = document.createElement("div"); h.className = "rch"; h.textContent = ht; el.append(h);
+  if(hd){ const d0 = document.createElement("div"); d0.className = "rcd"; d0.textContent = hd; el.append(d0); }
+  for(const ln of lines.slice(1)){
+    const [ic, sport, who, val, was] = ln.split("|");
+    const d = document.createElement("div"); d.className = "rc";
+    d.innerHTML = '<span class="ri"></span><span class="rm"><small></small><b></b></span><span class="rv"><b></b><small></small></span>';
+    d.querySelector(".ri").textContent = ic;
+    d.querySelector(".rm small").textContent = sport;
+    const n = d.querySelector(".rm b"); n.textContent = who; if(ATHLETES.includes(who)) n.style.setProperty("--pc", col(who));
+    d.querySelector(".rv b").textContent = val; d.querySelector(".rv small").textContent = was || "";
+    el.append(d);
+  }
+}
 function renderBotText(el, text){
+  if(String(text).startsWith("🏆")) return renderRecords(el, text);
   el.textContent = ""; el.classList.add("recap");
   const lines = String(text).split("\n").map(x=>x.trim()).filter(Boolean);
   lines.forEach((ln,k)=>{
@@ -1836,7 +1871,7 @@ function setupActPhoto(){
   $("f-unattach").onclick = ()=>{ if(editing && editing.image) editRemoveImage = true; clearActImage(); };
   $("f-edit-x").onclick = ()=>{ exitEdit(); showTab("feed"); };
 }
-function snippet(m){ const t = String(m.text||"").replace(/\s+/g," ").trim(); return t ? (t.length>70 ? t.slice(0,70)+"…" : t) : "📷 Nuotrauka"; }
+function snippet(m){ const raw = String(m.text||""); const t = (raw.startsWith("🏆") ? raw.split("\n")[0] : raw).replace(/\s+/g," ").trim(); return t ? (t.length>70 ? t.slice(0,70)+"…" : t) : "📷 Nuotrauka"; }
 function jumpTo(id){
   const li = $("msgs").querySelector(`li[data-id="${CSS.escape(id)}"]`); if(!li) return;
   li.scrollIntoView({block:"center", behavior:"smooth"});
@@ -2056,10 +2091,14 @@ function weekRecords(ws, we){
     const base = mine.filter(e=>e.date < from).sort((a,b)=>b.amount-a.amount)[0];
     const best = mine.filter(e=>e.date >= from && e.date <= we).sort((a,b)=>b.amount-a.amount)[0];
     if(!base || !best || best.amount <= base.amount) continue;
-    const name = s.name.split(" /")[0].toLowerCase();
-    out.push([best.amount/base.amount, `🏆 Rekordas: ${name} – ${best.athlete} ${shortAmt(s.id,best.amount)} (buvo ${shortAmt(s.id,base.amount)}${base.athlete!==best.athlete?", "+base.athlete:""})`]);
+    const name = s.name.split(" /")[0];
+    out.push([best.amount/base.amount, [ICON[s.id], name, best.athlete, shortAmt(s.id,best.amount), `buvo ${shortAmt(s.id,base.amount)}${base.athlete!==best.athlete?" · "+base.athlete:""}`].join("|")]);
   }
   return out.sort((a,b)=>b[0]-a[0]).slice(0,4).map(x=>x[1]);
+}
+function recordsText(ws){
+  const r = weekRecords(ws, addDays(ws,6)); if(!r.length) return "";
+  return [`🏆 ${r.length>1 ? "Nauji lygos rekordai" : "Naujas lygos rekordas"} · ${shortRange(ws)}`, ...r].join("\n");
 }
 function weeklyRecap(all, ws){
   const we = addDays(ws,6), ACT = ATHLETES;
@@ -2078,7 +2117,6 @@ function weeklyRecap(all, ws){
     const mv = ACT.filter(a=>after.find(x=>x[0]===a)[1]>0).map(a=>[a,pos(before,a)-pos(after,a)]).sort((x,y)=>y[1]-x[1])[0];
     if(mv && mv[1]>0) L.push(`🚀 Pakilo daugiausiai: ${mv[0]} (${pos(before,mv[0])} → ${pos(after,mv[0])} vieta)`);
   }
-  L.push(...weekRecords(ws, we));
   const lg = wkE.slice().sort((a,b)=>durOf(b)-durOf(a))[0];
   if(lg) L.push(`⏱️ Ilgiausia: ${lg.athlete} – ${SPORT[lg.sport].name.split(" /")[0].toLowerCase()} ${durText(durOf(lg))}`);
   const days = ACT.map(a=>[a,new Set(wkE.filter(e=>e.athlete===a).map(e=>e.date)).size]).sort((x,y)=>y[1]-x[1]);

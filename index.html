@@ -193,6 +193,11 @@ button{font:inherit;cursor:pointer;border-radius:4px}
 .login-in{max-width:620px;margin:0 auto;padding-block:min(14vh,110px) 40px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:10px}
 .login h2{font-family:var(--f-display);font-weight:800;font-size:30px;text-transform:uppercase;margin:26px 0 0;color:var(--band-ink)}
 .login p{margin:0;color:var(--band-muted);font-size:15px}
+.inst-steps{margin:16px 0 18px;padding-left:22px;color:var(--band-ink);font-size:16px;line-height:1.5}
+.inst-steps li{margin-bottom:10px}
+.inst-steps .shr{display:inline-block;width:14px;height:16px;vertical-align:-2px;border:2px solid currentColor;border-top:none;border-radius:0 0 3px 3px;position:relative;margin:0 2px}
+.inst-steps .shr::before{content:"";position:absolute;left:50%;top:-8px;width:2px;height:13px;background:currentColor;transform:translateX(-50%)}
+.inst-steps .shr::after{content:"";position:absolute;left:50%;top:-8px;width:6px;height:6px;border-left:2px solid currentColor;border-top:2px solid currentColor;transform:translateX(-50%) rotate(45deg)}
 .login-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .login-grid button{min-width:0;overflow:hidden;display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--band-ink) 7%,transparent);border:1px solid color-mix(in srgb,var(--band-ink) 18%,transparent);color:var(--band-ink);padding:16px 14px;font-family:var(--f-display);font-weight:800;font-size:22px;text-transform:uppercase;letter-spacing:.02em;text-align:left;border-radius:6px}
 .login-grid button:hover,.login-grid button:focus-visible{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
@@ -541,6 +546,16 @@ h2{font-size:17px;letter-spacing:.04em;margin-bottom:8px}
   <div class="login-in">
     <div class="eyebrow" id="eyebrow-login"></div>
     <h1>Sporto Lyga <span>2027</span></h1>
+    <div id="step-install" hidden>
+      <h2>Pirma įsidiek</h2>
+      <p>iPhone telefone naršyklė ir įdiegta programėlė savo nustatymų nesidalina. Todėl pirma įsidiek programėlę, o vardą pasirinksi jau joje:</p>
+      <ol class="inst-steps">
+        <li>Apačioje paspausk <b>Bendrinti</b> <span class="shr" aria-hidden="true"></span> (kvadratas su rodykle aukštyn).</li>
+        <li>Pasirink <b>„Pridėti prie pradžios ekrano“</b> ir paspausk <b>Pridėti</b>.</li>
+        <li>Atidaryk <b>Sporto Lyga</b> ženkliuką telefono ekrane ir ten pasirink savo vardą.</li>
+      </ol>
+      <button type="button" class="logout back" id="skip-install">Tęsti naršyklėje be įdiegimo →</button>
+    </div>
     <div id="step-name">
       <h2 id="login-h">Kas tu?</h2>
       <p>Pasirink savo vardą. Jis bus automatiškai pridėtas prie tavo veiklų, bonusų ir žinučių. <b>Vardą pasirinksi tik vieną kartą</b> – vėliau galėsi keisti tik spalvą.</p>
@@ -1903,8 +1918,14 @@ let pickName = null;
 const nameLocked = () => !!ME && ME !== ADMIN;
 function showLogin(){ pickName = nameLocked() ? ME : null; $("login").hidden = false; document.body.style.overflow="hidden"; renderLoginStep(); }
 function closeLogin(){ pickName = null; $("login").hidden = true; document.body.style.overflow=""; }
+const IS_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints > 1);
+const IS_STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+let skipInstall = false;
 function renderLoginStep(){
-  $("step-name").hidden = !!pickName; $("step-color").hidden = !pickName;
+  const gate = IS_IOS && !IS_STANDALONE && !ME && !skipInstall;
+  $("step-install").hidden = !gate;
+  $("step-name").hidden = gate || !!pickName; $("step-color").hidden = gate || !pickName;
+  if(gate) return;
   if(!pickName){
     const grid = $("login-grid"); grid.innerHTML = "";
     ATHLETES.forEach(a=>{
@@ -1915,7 +1936,10 @@ function renderLoginStep(){
       b.lastChild.textContent = a;
       const claimed = !!PLAYER_COLORS[a] && a !== ME;
       b.addEventListener("click",()=>{
-        if(claimed && !confirm(`${a} jau pasirinktas kitame telefone. Ar tikrai tai tu?`)) return;
+        if(claimed){
+          if(!confirm(`${a} jau prisijungęs (kitame telefone ar naršyklėje). Ar tai tu?`)) return;
+          closeLogin(); login(a); refresh(); return;   // spalva jau pasirinkta – antrą kartą rinktis nereikia
+        }
         pickName = a; $("login-msg").textContent = ""; renderLoginStep(); });
       grid.append(b);
     });
@@ -1958,6 +1982,7 @@ async function chooseColor(name, c){
 }
 function setupLogin(){
   $("logout").addEventListener("click", showLogin);
+  $("skip-install").addEventListener("click",()=>{ skipInstall = true; renderLoginStep(); });
   $("color-back").addEventListener("click",()=>{ if(nameLocked()) closeLogin(); else { pickName = null; renderLoginStep(); } });
   const saved = lsGet(ME_KEY);
   if(saved && ATHLETES.includes(saved)) login(saved, true);

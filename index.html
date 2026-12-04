@@ -435,6 +435,48 @@ h2{font-size:17px;letter-spacing:.04em;margin-bottom:8px}
 .msgs .tx{font-size:14px}
 .msgs .av{width:26px;height:26px;font-size:13px}
 .like{padding:1px 8px;font-size:12px}
+
+/* ===== Sezono finalas ===== */
+#finale{margin-bottom:6px}
+.fin-hero{position:relative;overflow:hidden;background:var(--band);color:var(--band-ink);border-radius:16px;padding:22px 18px 18px;text-align:center}
+.fin-hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background:radial-gradient(circle at 12% 18%,#F2C23D 0 2px,transparent 3px),radial-gradient(circle at 85% 12%,#FF7440 0 2px,transparent 3px),radial-gradient(circle at 72% 70%,#5AA2FF 0 2px,transparent 3px),radial-gradient(circle at 20% 78%,#3CC48A 0 2px,transparent 3px),radial-gradient(circle at 50% 8%,#F2C23D 0 1.5px,transparent 2.5px),radial-gradient(circle at 92% 52%,#C37BF0 0 2px,transparent 3px),radial-gradient(circle at 6% 50%,#FF6FAE 0 1.5px,transparent 2.5px),radial-gradient(ellipse 80% 60% at 50% 0%,rgba(242,194,61,.22),transparent 70%)}
+.fin-hero>*{position:relative}
+.cf-layer{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.cf{position:absolute;top:-12px;width:7px;height:11px;border-radius:2px;opacity:0;animation:cf-fall 3.2s cubic-bezier(.3,.6,.5,1) forwards}
+@keyframes cf-fall{0%{opacity:1;transform:translateY(0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translateY(105vh) rotate(720deg)}}
+.fin-name{background:linear-gradient(100deg,currentColor 40%,#fff 50%,currentColor 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:fin-shine 3.5s ease-in-out 1s infinite}
+@keyframes fin-shine{0%{background-position:100% 0}60%,100%{background-position:-50% 0}}
+@media (prefers-reduced-motion:reduce){.cf{display:none}.fin-name{animation:none}}
+.fin-eb{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--band-muted)}
+.fin-tro{font-size:42px;line-height:1;margin:10px 0 4px}
+.fin-lbl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#F2C23D;font-weight:700}
+.fin-name{font-family:var(--f-display);font-weight:900;font-size:40px;line-height:1.02;text-transform:uppercase;margin-top:4px}
+.fin-sub{font-size:13.5px;color:var(--band-muted);margin-top:6px}
+.fin-sub b{color:var(--band-ink)}
+.fin-pre{display:inline-block;margin-top:10px;font-size:11.5px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--band-ink)}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;margin:18px 0 6px}
+.pod{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.pod .pn{font-weight:700;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .pp{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:5px}
+.pod .blk{width:100%;border-radius:10px 10px 4px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px;color:#fff}
+.pod .blk b{font-family:var(--f-display);font-weight:900;font-size:26px;line-height:1}
+.pod .blk small{font-size:11.5px;font-weight:700;opacity:.92;margin-top:3px}
+.pod.p1 .blk{height:104px}.pod.p2 .blk{height:78px}.pod.p3 .blk{height:60px}
+.pod .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;margin-bottom:5px}
+.fin-more{display:flex;justify-content:center;gap:16px;font-size:12.5px;color:var(--muted);margin:4px 0 16px}
+.fin-more b{color:var(--ink)}
+.fin-h{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:16px 2px 8px}
+.awards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.aw{background:var(--surface);border-radius:12px;padding:11px 12px;min-width:0}
+.aw .ai{font-size:20px;line-height:1}
+.aw .at{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.25}
+.aw .an{font-weight:800;font-size:15.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aw .av2{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tot{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-radius:12px;padding:12px 4px;text-align:center}
+.tot div:not(:first-child){border-left:1px solid var(--line)}
+.tot b{display:block;font-family:var(--f-display);font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+.tot span{font-size:10.5px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -517,6 +559,7 @@ h2{font-size:17px;letter-spacing:.04em;margin-bottom:8px}
 <main class="wrap app">
   <!-- Lentelė -->
   <div class="tab" id="tab-board" data-tab="board">
+    <section id="finale" aria-label="Sezono rezultatai" hidden></section>
     <section id="bonus-sec" aria-label="Bonuso diena" hidden></section>
     <section aria-labelledby="h-board">
       <div class="h2row"><h2 id="h-board">Turnyrinė lentelė</h2><span class="seg" role="group" aria-label="Lentelės laikotarpis"><button type="button" id="bm-season" aria-pressed="true">Sezonas</button><button type="button" id="bm-week" aria-pressed="false">Ši savaitė</button></span><button class="info" id="info-btn" type="button" aria-label="Kaip skaičiuojami taškai" title="Kaip skaičiuojami taškai">i</button></div>
@@ -1476,10 +1519,80 @@ function maybePostRecap(){
   lsSet(key, "1");
   apiPost({action:"recap", week:prev, text:weeklyRecap(all, prev)}).then(()=>refresh()).catch(()=>{});
 }
+
+/* ---------- Sezono finalas (nuo balandžio 1 d.) ---------- */
+function longestStreak(name){
+  const days = [...activeDays(name)].sort(); let best = 0, cur = 0, prev = null;
+  for(const d of days){ cur = (prev && addDays(prev,1)===d) ? cur+1 : 1; best = Math.max(best,cur); prev = d; }
+  return best;
+}
+function renderFinale(all){
+  const sec = $("finale"), t = todayStr();
+  if(t <= END){ sec.hidden = true; sec.innerHTML = ""; return; }
+  const ACT = active(); if(!ACT.length || !all.length){ sec.hidden = true; return; }
+  sec.hidden = false; sec.innerHTML = "";
+  const r10 = n => Math.round(n*10)/10;
+  const tot = Object.fromEntries(ACT.map(a=>[a,0])); for(const it of all) if(tot[it.athlete]!==undefined) tot[it.athlete]+=it.pts;
+  const order = ACT.map(a=>({a, pts:r10(tot[a])})).sort((x,y)=>y.pts-x.pts || x.a.localeCompare(y.a,"lt"));
+  const shares = prizeShares(order), final = seasonClosed();
+  const el = (tag, cls, txt) => { const e=document.createElement(tag); if(cls) e.className=cls; if(txt!==undefined) e.textContent=txt; return e; };
+  // Čempionas
+  const w = order[0], hero = el("div","fin-hero");
+  hero.append(el("div","fin-eb", `${LEAGUE} · sausio 1 – kovo 31 d.`), el("div","fin-tro","🏆"), el("div","fin-lbl", final ? "Sezono čempionas" : "Lyderis po finišo"));
+  const nm = el("div","fin-name", w.a); nm.style.color = col(w.a); hero.append(nm);
+  const sub = el("div","fin-sub"); sub.innerHTML = `<b>${fmt(w.pts)}</b> taškų` + (shares[0]>0 ? ` · prizas <b>${euro(shares[0])}</b>` : "") + (order[1] ? ` · +${fmt(r10(w.pts-order[1].pts))} prieš ${order[1].a}` : ""); hero.append(sub);
+  if(!final) hero.append(el("div","fin-pre", `Preliminarūs rezultatai · įrašyti dar galima iki ${prettyDate(addDays(END,LATE_DAYS))}`));
+  sec.append(hero);
+  if(!renderFinale.done){ renderFinale.done = true;
+    const C = ["#F2C23D","#FF7440","#5AA2FF","#3CC48A","#C37BF0","#FF6FAE","#ffffff"];
+    const layer = el("div","cf-layer"); document.body.append(layer);
+    for(let i=0;i<70;i++){ const c = el("span","cf"); c.style.left = (Math.random()*100)+"%"; c.style.background = C[i%C.length];
+      c.style.animationDelay = (Math.random()*1.6)+"s"; c.style.animationDuration = (2.6+Math.random()*1.8)+"s"; if(i%3===0) c.style.borderRadius="50%"; layer.append(c); }
+    setTimeout(()=>layer.remove(), 6500);
+  }
+  // Pakyla
+  const pod = el("div","podium");
+  [[1,"p2"],[0,"p1"],[2,"p3"]].forEach(([k,c])=>{
+    const o = order[k], p = el("div","pod "+c); if(!o){ pod.append(p); return; }
+    const av = el("div","av", o.a.charAt(0)); av.style.background = col(o.a);
+    const blk = el("div","blk"); blk.style.background = col(o.a);
+    blk.append(el("b","",String(k+1))); if(shares[k]>0) blk.append(el("small","",euro(shares[k])));
+    p.append(av, el("div","pn",o.a), el("div","pp",fmt(o.pts)+" tšk."), blk); pod.append(p);
+  });
+  sec.append(pod);
+  const more = el("div","fin-more");
+  order.slice(3,5).forEach((o,k)=>{ if(shares[k+3]>0){ const s=el("span"); s.innerHTML = `${k+4}. <b>${o.a}</b> · ${euro(shares[k+3])}`; more.append(s); } });
+  if(more.childNodes.length) sec.append(more);
+  // Apdovanojimai
+  const sp = sportEntries();
+  const best = (fn, fmtv) => { const v = ACT.map(a=>[a,fn(a)]).sort((x,y)=>y[1]-x[1])[0]; return v && v[1]>0 ? [v[0], fmtv(v[1])] : null; };
+  const wins = weekWins(all);
+  const longest = sp.slice().sort((a,b)=>durOf(b)-durOf(a))[0];
+  const awards = [
+    ["🔥","Ilgiausia serija", best(longestStreak, v=>`${v} ${plural(v,"diena","dienos","dienų")} iš eilės`)],
+    ["📅","Daugiausiai aktyvių dienų", best(a=>activeDays(a).size, v=>`${v} iš 90`)],
+    ["🥇","Dažniausias savaitės lyderis", best(a=>wins[a]||0, v=>`${v} ${plural(v,"savaitė","savaitės","savaičių")}`)],
+    ["⏱️","Daugiausiai laiko", best(a=>sp.filter(e=>e.athlete===a).reduce((s,e)=>s+durOf(e),0), v=>`${fmt(Math.round(v/60))} val.`)],
+    ["🛣️","Daugiausiai kilometrų", best(a=>sp.filter(e=>e.athlete===a && SPORT[e.sport].unit==="km").reduce((s,e)=>s+e.amount,0), v=>`${fmt(Math.round(v))} km`)],
+    ["💪","Ilgiausia treniruotė", longest ? [longest.athlete, `${SPORT[longest.sport].name.split(" /")[0]} · ${durText(durOf(longest))}`] : null],
+    ["⭐","Bonusų karalius", best(a=>all.filter(i=>i.athlete===a && i.kind==="bonus").reduce((s,i)=>s+i.pts,0), v=>`+${fmt(v)} tšk.`)],
+    ["🧮","Daugiausiai veiklų", best(a=>sp.filter(e=>e.athlete===a).length, v=>`${v} ${plural(v,"veikla","veiklos","veiklų")}`)],
+  ].filter(x=>x[2]);
+  sec.append(el("div","fin-h","Sezono apdovanojimai"));
+  const aw = el("div","awards");
+  for(const [i,tt,[n,v]] of awards){ const c = el("div","aw"); const an = el("div","an",n); an.style.color = col(n); c.append(el("div","ai",i), el("div","at",tt), an, el("div","av2",v)); aw.append(c); }
+  sec.append(aw);
+  // Visi kartu
+  sec.append(el("div","fin-h","Visi kartu"));
+  const km = sp.filter(e=>SPORT[e.sport].unit==="km").reduce((s,e)=>s+e.amount,0), hrs = sp.reduce((s,e)=>s+durOf(e),0)/60;
+  const tb = el("div","tot");
+  [[fmt(sp.length),"veiklų"],[fmt(Math.round(hrs)),"valandų"],[fmt(Math.round(km)),"kilometrų"],[fmt(Math.round(all.reduce((s,i)=>s+i.pts,0))),"taškų"]].forEach(([v,l])=>{ const d=el("div"); d.append(el("b","",v), el("span","",l)); tb.append(d); });
+  sec.append(tb);
+}
 function renderAll(){
   renderFeedFilter();
   const all = items();
-  renderClock(); syncDefaultDate(); renderBoard(all); renderWeek(all); renderBonusCard(all); renderCalendar(all); renderChart(all); renderFeed(all); renderChat(); updateChatDot();
+  renderClock(); syncDefaultDate(); renderFinale(all); renderBoard(all); renderWeek(all); renderBonusCard(all); renderCalendar(all); renderChart(all); renderFeed(all); renderChat(); updateChatDot();
   if($("stats-dlg").open && statsFor) renderStats(statsFor);
 }
 

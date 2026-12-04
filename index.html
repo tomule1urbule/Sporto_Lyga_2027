@@ -797,12 +797,13 @@ const $ = id => document.getElementById(id);
 const DATA_KEY = "sl27-data-v4", SEEN_KEY = "sl27-chat-seen-v4";
 /* Veiklą galima registruoti tik per LATE_DAYS dienas po jos (pvz., penktadienio – iki sekmadienio) */
 const LATE_DAYS = 2;
+const FINAL_LATE = 3; // po sezono kovo 31 d. veiklas galima įrašyti iki balandžio 3 d.
 /* Paskutinė diena, kurią dar galima registruoti (po sezono – kovo 31 d.) */
 /* Savaitės rodiniams: iki sezono – pirmoji sezono savaitė, po sezono – paskutinė */
 function seasonRefDay(){ const t = todayStr(); return t < START ? START : t > END ? END : t; }
 function lastLogDay(){ const t = todayStr(); return t > END ? END : t; }
-function seasonClosed(){ return todayStr() > addDays(END, LATE_DAYS); }
-function earliestDate(){ const e = addDays(todayStr(), -LATE_DAYS); return e > START ? e : START; }
+function seasonClosed(){ return todayStr() > addDays(END, FINAL_LATE); }
+function earliestDate(){ const t = todayStr(), e = addDays(t, t > END ? -FINAL_LATE : -LATE_DAYS); return e > START ? e : START; }
 
 let ME = null;
 let entries = [], feedLimit = 25, pendingDelete = null, busy = false;
@@ -944,7 +945,7 @@ function renderClock(){
   const t = todayStr(), idx = dayIndex(t);
   let big, lbl, pct;
   if(t < START){ big = String(-idx); lbl = " "+plural(-idx,"diena","dienos","dienų")+" iki starto"; pct = 0; }
-  else if(t > END && t <= addDays(END, LATE_DAYS)){ big = "Finišas"; lbl = ` · įrašyti dar galima iki ${prettyDate(addDays(END, LATE_DAYS)).replace("balandžio","bal.")}`; pct = 100; }
+  else if(t > END && t <= addDays(END, FINAL_LATE)){ big = "Finišas"; lbl = ` · įrašyti dar galima iki ${prettyDate(addDays(END, FINAL_LATE)).replace("balandžio","bal.")}`; pct = 100; }
   else if(t > END){ big = "Finišas"; lbl = " · galutiniai rezultatai"; pct = 100; }
   else { const left = DAYS-idx-1; big = `Diena ${idx+1}`; lbl = ` iš ${DAYS} · liko ${left} ${plural(left,"diena","dienos","dienų")}`; pct = (idx+1)/DAYS*100; }
   const b = document.createElement("b"); b.textContent = big;
@@ -1382,7 +1383,7 @@ async function onSubmit(ev){
   if(!date) return say("Pasirink datą.","err");
   if(date > t) return say("Negalima registruoti veiklos ateityje.","err");
   if(date < START) return say(`Lyga prasideda ${prettyDate(START)} – ankstesnės veiklos neužskaitomos.`,"err");
-  if(date < addDays(t, -LATE_DAYS)) return say(`Per vėlu: veiklą galima užregistruoti tik per ${LATE_DAYS} dienas (anksčiausia data – ${prettyDate(addDays(t, -LATE_DAYS))}).`,"err");
+  if(date < earliestDate()) return say(`Per vėlu: veiklą galima užregistruoti tik per ${LATE_DAYS} dienas (anksčiausia data – ${prettyDate(earliestDate())}).`,"err");
   if(date > END) return say("Lyga jau baigėsi.","err");
   if(!API_URL) return say("Lyga dar neprijungta prie duomenų bazės.","err");
   const dup = findDuplicate(athlete, sport, amount, km ? Math.round(mins) : 0, date, editing && editing.id);
@@ -1478,7 +1479,7 @@ function renderFeed(all){
         const n=document.createElement("button"); n.className="link"; n.textContent="Palikti"; n.onclick=()=>{pendingDelete=null; renderFeed(items());};
         acts.append(y,n);
       } else {
-        if(editSupported && it.kind!=="bonus" && it.e.date >= addDays(todayStr(), -LATE_DAYS)){
+        if(editSupported && it.kind!=="bonus" && it.e.date >= earliestDate()){
           const ed=document.createElement("button"); ed.className="link"; ed.textContent="Redaguoti";
           ed.setAttribute("aria-label",`Redaguoti: ${li.querySelector(".t").textContent}, ${prettyDate(it.date)}`);
           ed.onclick=()=>startEdit(it.e); acts.append(ed);
@@ -1538,10 +1539,10 @@ function renderFinale(all){
   const el = (tag, cls, txt) => { const e=document.createElement(tag); if(cls) e.className=cls; if(txt!==undefined) e.textContent=txt; return e; };
   // Čempionas
   const w = order[0], hero = el("div","fin-hero");
-  hero.append(el("div","fin-eb", `${LEAGUE} · sausio 1 – kovo 31 d.`), el("div","fin-tro","🏆"), el("div","fin-lbl", final ? "Sezono čempionas" : "Lyderis po finišo"));
+  hero.append(el("div","fin-eb", `${LEAGUE} · sausio 1 – kovo 31 d.`), el("div","fin-tro","🏆"), el("div","fin-lbl", "Sezono čempionas"));
   const nm = el("div","fin-name", w.a); nm.style.color = col(w.a); hero.append(nm);
   const sub = el("div","fin-sub"); sub.innerHTML = `<b>${fmt(w.pts)}</b> taškų` + (shares[0]>0 ? ` · prizas <b>${euro(shares[0])}</b>` : "") + (order[1] ? ` · +${fmt(r10(w.pts-order[1].pts))} prieš ${order[1].a}` : ""); hero.append(sub);
-  if(!final) hero.append(el("div","fin-pre", `Preliminarūs rezultatai · įrašyti dar galima iki ${prettyDate(addDays(END,LATE_DAYS))}`));
+  if(!final) hero.append(el("div","fin-pre", `Kovo 31 d. veiklas dar galima įrašyti iki ${prettyDate(addDays(END,FINAL_LATE))} – rezultatai gali keistis`));
   sec.append(hero);
   if(!renderFinale.done){ renderFinale.done = true;
     const C = ["#F2C23D","#FF7440","#5AA2FF","#3CC48A","#C37BF0","#FF6FAE","#ffffff"];

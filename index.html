@@ -755,6 +755,8 @@ const DATA_KEY = "sl27-data-v4", SEEN_KEY = "sl27-chat-seen-v4";
 /* Veiklą galima registruoti tik per LATE_DAYS dienas po jos (pvz., penktadienio – iki sekmadienio) */
 const LATE_DAYS = 2;
 /* Paskutinė diena, kurią dar galima registruoti (po sezono – kovo 31 d.) */
+/* Savaitės rodiniams: iki sezono – pirmoji sezono savaitė, po sezono – paskutinė */
+function seasonRefDay(){ const t = todayStr(); return t < START ? START : t > END ? END : t; }
 function lastLogDay(){ const t = todayStr(); return t > END ? END : t; }
 function seasonClosed(){ return todayStr() > addDays(END, LATE_DAYS); }
 function earliestDate(){ const e = addDays(todayStr(), -LATE_DAYS); return e > START ? e : START; }
@@ -912,10 +914,10 @@ let boardMode = "season";
 function setBoardMode(m){ boardMode = m; $("bm-season").setAttribute("aria-pressed", m==="season"); $("bm-week").setAttribute("aria-pressed", m==="week"); renderAll(); }
 function renderBoard(allIn){
   const ACT = active();
-  const wk = boardMode==="week", ws = weekStart(lastLogDay());
+  const wk = boardMode==="week", ws = weekStart(seasonRefDay());
   const all = wk ? allIn.filter(it=>it.date>=ws && it.date<=addDays(ws,6)) : allIn;
   const note = $("board-note"); note.hidden = !wk;
-  if(wk) note.textContent = `${shortRange(ws)} · taškai skaičiuojami nuo pirmadienio`;
+  if(wk) note.textContent = `${shortRange(ws)} · ` + (ws < START ? "pirmoji sezono savaitė" : "taškai skaičiuojami nuo pirmadienio");
   const pw = weekTotals(allIn, addDays(ws,-7)), mvp = (addDays(ws,-7) >= weekStart(START) && pw.length) ? pw[0][0] : null;
   const by = Object.fromEntries(ACT.map(a=>[a,{pts:0,sports:{},bonus:0}]));
   for(const it of all){
@@ -1916,7 +1918,7 @@ function weekWins(all){
 }
 function shortRange(ws){ let we = addDays(ws,6); if(we > END) we = END; if(ws < START) ws = START; const [,m1,d1] = ws.split("-").map(Number), [,m2,d2] = we.split("-").map(Number); return m1===m2 ? `${MONTHS[m1-1]} ${d1}–${d2} d.` : `${MONTHS[m1-1]} ${d1} d. – ${MONTHS[m2-1]} ${d2} d.`; }
 function renderWeek(all){
-  const ws = weekStart(lastLogDay()), box = $("week"); box.innerHTML = "";
+  const ws = weekStart(seasonRefDay()), box = $("week"); box.innerHTML = "";
   $("week-range").textContent = shortRange(ws);
   const w = weekTotals(all, ws);
   if(!w.length){
@@ -2015,7 +2017,7 @@ function renderStats(name){
   }
 }
 function weeklyBars(all, name){
-  const cur = weekStart(lastLogDay()), weeks = [];
+  const cur = weekStart(seasonRefDay()), weeks = [];
   for(let ws = weekStart(START); ws <= cur; ws = addDays(ws,7)) weeks.push(ws);
   const vals = weeks.map(ws=>{ const we = addDays(ws,6); return all.filter(i=>i.athlete===name && i.date>=ws && i.date<=we).reduce((s,i)=>s+i.pts,0); });
   const shown = weeks.slice(-12), sv = vals.slice(-12);

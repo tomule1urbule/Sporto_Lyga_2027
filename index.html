@@ -2045,6 +2045,22 @@ function weekTotals(all, ws){
   return Object.entries(tot).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0],"lt"));
 }
 /* Pirmadienio savaitės apžvalga (serveryje bus siunčiama automatiškai pirmadienį 8:00) */
+/* Lygos rekordai: per savaitę pagerinti geriausi rezultatai kiekvienoje sporto šakoje (km arba min.).
+   Skaičiuojama tik nuo RECORD_FROM (2 savaitės nuo sezono pradžios); ankstesnės veiklos – tik atskaitos taškas. */
+const RECORD_FROM = addDays(START, 14);
+function weekRecords(ws, we){
+  const from = ws > RECORD_FROM ? ws : RECORD_FROM; if(from > we) return [];
+  const sp = sportEntries(), out = [];
+  for(const s of SPORTS){
+    const mine = sp.filter(e=>e.sport===s.id);
+    const base = mine.filter(e=>e.date < from).sort((a,b)=>b.amount-a.amount)[0];
+    const best = mine.filter(e=>e.date >= from && e.date <= we).sort((a,b)=>b.amount-a.amount)[0];
+    if(!base || !best || best.amount <= base.amount) continue;
+    const name = s.name.split(" /")[0].toLowerCase();
+    out.push([best.amount/base.amount, `🏆 Rekordas: ${name} – ${best.athlete} ${shortAmt(s.id,best.amount)} (buvo ${shortAmt(s.id,base.amount)}${base.athlete!==best.athlete?", "+base.athlete:""})`]);
+  }
+  return out.sort((a,b)=>b[0]-a[0]).slice(0,4).map(x=>x[1]);
+}
 function weeklyRecap(all, ws){
   const we = addDays(ws,6), ACT = ATHLETES;
   const w = weekTotals(all, ws);
@@ -2062,6 +2078,7 @@ function weeklyRecap(all, ws){
     const mv = ACT.filter(a=>after.find(x=>x[0]===a)[1]>0).map(a=>[a,pos(before,a)-pos(after,a)]).sort((x,y)=>y[1]-x[1])[0];
     if(mv && mv[1]>0) L.push(`🚀 Pakilo daugiausiai: ${mv[0]} (${pos(before,mv[0])} → ${pos(after,mv[0])} vieta)`);
   }
+  L.push(...weekRecords(ws, we));
   const lg = wkE.slice().sort((a,b)=>durOf(b)-durOf(a))[0];
   if(lg) L.push(`⏱️ Ilgiausia: ${lg.athlete} – ${SPORT[lg.sport].name.split(" /")[0].toLowerCase()} ${durText(durOf(lg))}`);
   const days = ACT.map(a=>[a,new Set(wkE.filter(e=>e.athlete===a).map(e=>e.date)).size]).sort((x,y)=>y[1]-x[1]);

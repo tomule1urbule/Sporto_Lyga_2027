@@ -993,10 +993,15 @@ function items(){
 function hasBonus(athlete, b){ return items().some(i=>i.kind==="bonus" && i.athlete===athlete && i.b.id===b.id); }
 
 /* ---------- Laikrodis ---------- */
+/* Startas – START dienos vidurnaktis vietos laiku */
+function startMs(){ const [y,m,d] = START.split("-").map(Number); return new Date(y, m-1, d).getTime(); }
 function renderClock(){
   const t = todayStr(), idx = dayIndex(t);
   let big, lbl, pct;
-  if(t < START){ big = String(-idx); lbl = " "+plural(-idx,"diena","dienos","dienų")+" iki starto"; pct = 0; }
+  if(t < START){
+    const ms = Math.max(0, startMs() - Date.now()), sec = Math.floor(ms/1000), p2 = n=>String(n).padStart(2,"0");
+    const d = Math.floor(sec/86400), h = Math.floor(sec%86400/3600), m = Math.floor(sec%3600/60), s = sec%60;
+    big = `${d} d. ${p2(h)} val. ${p2(m)} min. ${p2(s)} s.`; lbl = " iki starto"; pct = 0; }
   else if(t > END && t <= addDays(END, FINAL_LATE)){ big = "Finišas"; lbl = ` · įrašyti dar galima iki ${prettyDate(addDays(END, FINAL_LATE)).replace("balandžio","bal.")}`; pct = 100; }
   else if(t > END){ big = "Finišas"; lbl = " · galutiniai rezultatai"; pct = 100; }
   else { const left = DAYS-idx-1; big = `Diena ${idx+1}`; lbl = ` iš ${DAYS} · liko ${left} ${plural(left,"diena","dienos","dienų")}`; pct = (idx+1)/DAYS*100; }
@@ -2350,6 +2355,13 @@ renderAll(); refresh();
 setInterval(()=>{ if(document.visibilityState==="visible") refresh(); }, 30000);
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") refresh(); });
 setInterval(renderClock, 60*60*1000);
+/* Atgalinis laikmatis iki starto – atnaujinamas kas sekundę; startui atėjus perpiešiama visa programėlė */
+let preStart = Date.now() < startMs();
+setInterval(()=>{
+  if(!preStart) return;
+  if(Date.now() >= startMs()){ preStart = false; renderAll(); return; }
+  if(document.visibilityState==="visible") renderClock();
+}, 1000);
 </script>
 </body>
 </html>

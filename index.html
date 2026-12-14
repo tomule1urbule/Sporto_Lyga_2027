@@ -949,7 +949,7 @@ function refreshPush(){
 function renderPush(){
   const on = lsGet(PUSH_KEY) === "on", st = lsGet(PUSH_KEY), cap = pushCapable();
   const perm = ("Notification" in window) ? Notification.permission : "denied";
-  $("push-card").hidden = !(pushSupported && cap && ME && !st && perm !== "denied");
+  $("push-card").hidden = pushBusy || !(pushSupported && cap && ME && !st && perm !== "denied");
   $("push-on").disabled = pushBusy;
   const sec = $("push-sec"); sec.hidden = !(pushSupported && FIREBASE_CONFIG && ME);
   if(sec.hidden) return;

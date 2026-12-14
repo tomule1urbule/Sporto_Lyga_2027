@@ -551,3 +551,15 @@ function testPush() {
   console.log('Išsiųsta į ' + n + ' įrenginį(-ius).');
   return n;
 }
+
+// Testas: tikrų lygos priminimų pavyzdžiai (tik Tomui) – 2 bonuso rytai ir vakaro priminimas
+function testExamples() {
+  const b1 = PUSH_BONUSES[0], b2 = PUSH_BONUSES[2];
+  let n = sendPushTo_('Tomas', '⭐ Bonuso diena: ' + b1.title + ' (+' + b1.pts + ')', b1.text, 'bonus-' + b1.date);
+  Utilities.sleep(3000);
+  n += sendPushTo_('Tomas', '⭐ Bonuso diena: ' + b2.title + ' (+' + b2.pts + ')', b2.text, 'bonus-' + b2.date);
+  Utilities.sleep(3000);
+  n += sendPushTo_('Tomas', '💤 Sporto Lyga', IDLE_TEXTS[1], 'idle');
+  console.log('Išsiųsta pranešimų: ' + n);
+  return n;
+}

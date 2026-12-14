@@ -542,9 +542,12 @@ function installPushTriggers() {
   ScriptApp.getProjectTriggers().filter(t => ['pushMorning', 'pushEvening'].indexOf(t.getHandlerFunction()) >= 0).forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('pushMorning').timeBased().everyDays(1).atHour(8).inTimezone(PUSH_TZ).create();
   ScriptApp.newTrigger('pushEvening').timeBased().everyDays(1).atHour(20).inTimezone(PUSH_TZ).create();
-  return 'Paleidimai sukurti: 08 ir 20 val.';
+  console.log('Paleidimai sukurti: 08 ir 20 val.');
+  return 'ok';
 }
 // Testas: išsiunčia priminimą tik Tomui
 function testPush() {
-  return 'Išsiųsta į ' + sendPushTo_('Tomas', '🔔 Sporto Lyga', 'Priminimai veikia! ✅', 'test') + ' įrenginį(-ius).';
+  const n = sendPushTo_('Tomas', '🔔 Sporto Lyga', 'Priminimai veikia! ✅', 'test');
+  console.log('Išsiųsta į ' + n + ' įrenginį(-ius).');
+  return n;
 }

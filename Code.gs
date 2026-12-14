@@ -562,3 +562,13 @@ function testExamples() {
   console.log('Išsiųsta pranešimų: ' + n);
   return n;
 }
+
+// Testas: visi priminimų tipai (tik Tomui) – visi 8 bonusų rytai ir vakaro priminimai (2 ir 4 dienos)
+function testAll() {
+  let n = 0;
+  PUSH_BONUSES.forEach(b => { n += sendPushTo_('Tomas', '⭐ Bonuso diena: ' + b.title + ' (+' + b.pts + ')', b.text, 'bonus-' + b.date); Utilities.sleep(1500); });
+  n += sendPushTo_('Tomas', '💤 Sporto Lyga', idleText_(2), 'idle-2'); Utilities.sleep(1500);
+  n += sendPushTo_('Tomas', '💤 Sporto Lyga', idleText_(4), 'idle-4');
+  console.log('Išsiųsta pranešimų: ' + n);
+  return n;
+}

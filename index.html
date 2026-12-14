@@ -943,7 +943,7 @@ async function refresh(){
     applyData(data);
     lsSet(DATA_KEY, JSON.stringify(data));
     const n = entries.filter(e=>e.sport!=="bonus").length;
-    if(Date.now() > statusHold) $("status").textContent = n ? `${n} ${plural(n,"veikla","veiklos","veiklų")} · atnaujinama automatiškai` : "Laukiama pirmos veiklos";
+    if(Date.now() > statusHold) $("status").textContent = n ? `${n} ${plural(n,"veikla","veiklos","veiklų")} · atnaujinama automatiškai` : (todayStr() < START ? `Startas – ${prettyDate(START)} 00:00` : "Laukiama pirmos veiklos");
     renderAll();
     maybePostRecap();
   }catch(_){

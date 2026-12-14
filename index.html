@@ -883,6 +883,8 @@ let entries = [], feedLimit = 25, pendingDelete = null, busy = false;
 let calMonth = null, calSel = null;
 let likesSupported = true, reactSupported = false, reactOpen = null;
 const REACTIONS = ["💪","🤯","🖕","👍"];
+/* Žinutė su būsimu laiku (pvz., sveikinimas gruodžio 24 d. 10:00) rodoma tik atėjus tam laikui */
+function isDue(m){ const t = Date.parse(m.createdAt); return !(t > Date.now()); }
 let messages = [], chatSupported = true, pendingChatDelete = null, lastChatKey = "";
 /* Senesnės žinutės: rodomos paskutinės chatLimit; daugiau įkeliama mygtuku (iš serverio, jei reikia) */
 let olderMsgs = [], chatMoreServer = false, olderSupported = false, chatLimit = 100, loadingOlder = false;
@@ -956,7 +958,7 @@ function applyData(data){
     olderSupported = data.olderV === 1;
     const fresh = data.messages||[], freshIds = new Set(fresh.map(m=>m && m.id));
     if(!olderMsgs.length) chatMoreServer = !!data.chatMore;
-    messages = [...olderMsgs.filter(m=>!freshIds.has(m.id)), ...fresh].filter(m=>m && m.id && (ATHLETES.includes(m.athlete) || m.athlete===BOT) && (m.text || m.image))
+    messages = [...olderMsgs.filter(m=>!freshIds.has(m.id)), ...fresh].filter(m=>m && m.id && (ATHLETES.includes(m.athlete) || m.athlete===BOT) && (m.text || m.image) && isDue(m))
       .map(m=>({...m, likes:(Array.isArray(m.likes)?m.likes:[]).filter(n=>ATHLETES.includes(n))}));
     likesSupported = data.likesV === 1;
     reactSupported = data.reactV === 1;
@@ -1850,7 +1852,7 @@ async function loadOlder(findId){
         const r = await fetch(API_URL + "?chatBefore=" + encodeURIComponent(oldest.id) + "&t=" + Date.now());
         const j = await r.json(); if(!j.ok) throw new Error("older");
         const have = new Set(messages.map(m=>m.id));
-        const add = (j.messages||[]).filter(m=>m && m.id && !have.has(m.id) && (ATHLETES.includes(m.athlete) || m.athlete===BOT) && (m.text || m.image))
+        const add = (j.messages||[]).filter(m=>m && m.id && !have.has(m.id) && (ATHLETES.includes(m.athlete) || m.athlete===BOT) && (m.text || m.image) && isDue(m))
           .map(m=>({...m, likes:(Array.isArray(m.likes)?m.likes:[]).filter(n=>ATHLETES.includes(n))}));
         olderMsgs = [...add, ...olderMsgs]; messages = [...add, ...messages];
         chatMoreServer = !!j.more; chatLimit += 100;

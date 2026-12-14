@@ -173,7 +173,7 @@ function doGet(e) {
     return json_({ ok: true, messages: older, more: start > 0 });
   }
   const messages = rowsAll.slice(-200).map(msg_);
-  return json_({ ok: true, likesV: 1, reactV: 1, colorsV: 1, imgV: 1, actImgV: 1, editV: 1, replyV: 1, olderV: 1, dupV: 1, chatMore: rowsAll.length > 200, colors: colors_(), entries: entries, messages: messages });
+  return json_({ ok: true, likesV: 1, reactV: 1, colorsV: 1, imgV: 1, actImgV: 1, editV: 1, replyV: 1, olderV: 1, dupV: 1, pushV: 1, chatMore: rowsAll.length > 200, colors: colors_(), entries: entries, messages: messages });
 }
 
 function msg_(r) {
@@ -357,6 +357,20 @@ function doPost(e) {
       return json_({ ok: true, colors: all });
     }
 
+    if (body.action === 'pushSub') {
+      // Telefono priminimų žetonas (Firebase) – vienas žetonas priklauso tik vienam žaidėjui
+      if (ATHLETES.indexOf(body.athlete) < 0) return json_({ ok: false, error: 'athlete' });
+      const token = String(body.token || '');
+      if (token.length < 20 || token.length > 4096) return json_({ ok: false, error: 'token' });
+      savePushToken_(body.athlete, token, String(body.platform || '').slice(0, 12));
+      return json_({ ok: true });
+    }
+
+    if (body.action === 'pushUnsub') {
+      removePushToken_(String(body.token || ''));
+      return json_({ ok: true });
+    }
+
     if (body.action === 'deleteChat') {
       const csh = chatSheet_();
       const last = csh.getLastRow();
@@ -385,4 +399,152 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+
+// ===== Priminimai telefone (Firebase Cloud Messaging) =====
+// Nustatymas (vieną kartą):
+//  1. Project Settings → Script Properties: FCM_SERVICE_ACCOUNT = visas Firebase paslaugos paskyros JSON failo turinys.
+//  2. Paleisti installPushTriggers() – sukuria rytinį (08–09 val.) ir vakarinį (20–21 val.) paleidimą.
+//  3. Patikrinti: įsijungus priminimus telefone, paleisti testPush().
+const PUSH_SHEET = 'Pranešimai';
+const PUSH_HEADERS = ['athlete', 'token', 'platform', 'updatedAt'];
+const SEASON_START = '2027-01-01', SEASON_END = '2027-03-31';
+const PUSH_TZ = 'Europe/Vilnius';
+// Bonusų dienos (turi sutapti su BONUSES_REAL programėlėje). Kelių dienų bonusui priminimas – pirmą dieną.
+const PUSH_BONUSES = [
+  { date: '2027-01-01', pts: 5,  title: 'Naujametinis startas',      text: 'Bent 45 min. veiklos šiandien – ir +5 taškai.' },
+  { date: '2027-01-13', pts: 5,  title: 'Laisvės gynėjų žingsniai',  text: 'Surink 13 000 žingsnių ir pasižymėk programėlėje.' },
+  { date: '2027-01-22', pts: 5,  title: 'Alus už Žalgirį',           text: 'Žalgiris–Virtus. Išgerk alaus už pergalę ir pasižymėk 🍺' },
+  { date: '2027-02-14', pts: 10, title: 'Dvigubas Valentinas',       text: '2 skirtingos veiklos šiandien – +10 taškų.' },
+  { date: '2027-02-16', pts: 10, title: '16K žingsnių Lietuvai',     text: 'Surink 16 000 žingsnių ir pasižymėk programėlėje.' },
+  { date: '2027-02-27', pts: 10, title: 'Baseino savaitgalis',       text: 'Šiandien arba rytoj nuplauk bent 1 km – +10 taškų.' },
+  { date: '2027-03-11', pts: 10, title: 'Laisvės 90 minučių',        text: 'Viena veikla 90+ min. – +10 taškų.' },
+  { date: '2027-03-31', pts: 10, title: 'Foto finišas',              text: 'Paskutinė diena! 30 000 žingsnių – +10 taškų.' }
+];
+// Vakaro priminimo tekstai (parenkami pagal dieną, kad nesikartotų)
+const IDLE_TEXTS = [
+  'Jau 2 dienos be veiklos. Vakarinis pasivaikščiojimas irgi skaičiuojasi 😉',
+  'Sofa pasiilgo tavęs mažiau nei lentelė. 2 dienos be taškų!',
+  'Laikrodis sako, kad ilsiesi jau 2 dienas. Gal šiandien bent 3 km?',
+  'Pamiršai įrašyti? Vakarykštę veiklą dar gali pridėti iki rytojaus vakaro.'
+];
+
+function pushSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(PUSH_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(PUSH_SHEET);
+    sh.appendRow(PUSH_HEADERS);
+    sh.setFrozenRows(1);
+    sh.getRange('A:D').setNumberFormat('@');
+  }
+  return sh;
+}
+function pushRows_() {
+  const sh = pushSheet_(), last = sh.getLastRow();
+  return last < 2 ? [] : sh.getRange(2, 1, last - 1, 4).getValues().map((r, i) => ({ row: i + 2, athlete: String(r[0]), token: String(r[1]) }));
+}
+function savePushToken_(athlete, token, platform) {
+  const sh = pushSheet_();
+  const hit = pushRows_().find(r => r.token === token);
+  const vals = [[athlete, token, platform, new Date().toISOString()]];
+  if (hit) sh.getRange(hit.row, 1, 1, 4).setValues(vals);
+  else sh.getRange(sh.getLastRow() + 1, 1, 1, 4).setValues(vals);
+}
+function removePushToken_(token) {
+  if (!token) return;
+  const sh = pushSheet_();
+  pushRows_().filter(r => r.token === token).reverse().forEach(r => sh.deleteRow(r.row));
+}
+
+// Prieigos raktas Firebase siuntimui (iš paslaugos paskyros, saugomas 50 min.)
+function fcmAuth_() {
+  const sa = JSON.parse(PropertiesService.getScriptProperties().getProperty('FCM_SERVICE_ACCOUNT') || 'null');
+  if (!sa || !sa.private_key || !sa.client_email || !sa.project_id) throw new Error('Trūksta FCM_SERVICE_ACCOUNT nustatymo');
+  const cache = CacheService.getScriptCache();
+  let token = cache.get('fcm_token');
+  if (!token) {
+    const now = Math.floor(Date.now() / 1000);
+    const enc = o => Utilities.base64EncodeWebSafe(JSON.stringify(o)).replace(/=+$/, '');
+    const head = enc({ alg: 'RS256', typ: 'JWT' });
+    const claim = enc({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 });
+    const sig = Utilities.base64EncodeWebSafe(Utilities.computeRsaSha256Signature(head + '.' + claim, sa.private_key)).replace(/=+$/, '');
+    const res = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', {
+      method: 'post', muteHttpExceptions: true,
+      payload: { grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: head + '.' + claim + '.' + sig }
+    });
+    const j = JSON.parse(res.getContentText());
+    if (!j.access_token) throw new Error('Firebase prisijungimas nepavyko: ' + res.getContentText());
+    token = j.access_token;
+    cache.put('fcm_token', token, 3000);
+  }
+  return { token: token, project: sa.project_id };
+}
+// Išsiunčia priminimą visiems nurodyto žaidėjo telefonams. Negaliojantys žetonai ištrinami.
+function sendPushTo_(athlete, title, body, tag) {
+  const auth = fcmAuth_();
+  let sent = 0;
+  pushRows_().filter(r => r.athlete === athlete).forEach(r => {
+    const res = UrlFetchApp.fetch('https://fcm.googleapis.com/v1/projects/' + auth.project + '/messages:send', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { Authorization: 'Bearer ' + auth.token },
+      payload: JSON.stringify({ message: { token: r.token,
+        data: { title: title, body: body, tag: tag || 'sl27', url: './' },
+        webpush: { headers: { Urgency: 'high', TTL: '43200' } } } })
+    });
+    const code = res.getResponseCode();
+    if (code === 200) sent++;
+    else if (code === 404 || /UNREGISTERED|INVALID_ARGUMENT/.test(res.getContentText())) removePushToken_(r.token);
+    else console.log('FCM klaida ' + code + ': ' + res.getContentText());
+  });
+  return sent;
+}
+function pushDay_(offset) {
+  return Utilities.formatDate(new Date(Date.now() + (offset || 0) * 864e5), PUSH_TZ, 'yyyy-MM-dd');
+}
+function dayGap_(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5); }
+
+// Rytas (08–09 val.): bonuso dienos priminimas visiems, kurie įsijungė priminimus
+function pushMorning() {
+  const today = pushDay_(0);
+  const b = PUSH_BONUSES.find(x => x.date === today);
+  if (!b) return 0;
+  const names = [...new Set(pushRows_().map(r => r.athlete))];
+  let n = 0;
+  names.forEach(a => { n += sendPushTo_(a, '⭐ Bonuso diena: ' + b.title + ' (+' + b.pts + ')', b.text, 'bonus-' + b.date); });
+  return n;
+}
+// Vakaras (20–21 val.): priminimas, jei žaidėjas 2 dienas iš eilės nieko neįrašė (vėliau – kas 2 dienas)
+function pushEvening() {
+  const today = pushDay_(0);
+  if (today <= SEASON_START || today > SEASON_END) return 0;
+  const sh = sheet_(), last = sh.getLastRow();
+  const rows = last < 2 ? [] : sh.getRange(2, 2, last - 1, 4).getValues(); // athlete, sport, amount, date
+  const lastDay = {};
+  rows.forEach(r => {
+    const a = String(r[0]), d = dateStr_(r[3]);
+    if (String(r[1]) === 'bonus' || d < SEASON_START || d > today) return;
+    if (!lastDay[a] || d > lastDay[a]) lastDay[a] = d;
+  });
+  const names = [...new Set(pushRows_().map(r => r.athlete))];
+  const before = Utilities.formatDate(new Date(Date.parse(SEASON_START + 'T12:00:00Z') - 864e5), 'UTC', 'yyyy-MM-dd');
+  let n = 0;
+  names.forEach(a => {
+    const gap = dayGap_(lastDay[a] || before, today);
+    if (gap < 2 || gap % 2 !== 0) return;
+    n += sendPushTo_(a, '💤 Sporto Lyga', IDLE_TEXTS[(dayGap_(SEASON_START, today) + a.length) % IDLE_TEXTS.length], 'idle');
+  });
+  return n;
+}
+// Paleisti vieną kartą iš redaktoriaus: sukuria kasdienius paleidimus (seni ištrinami)
+function installPushTriggers() {
+  ScriptApp.getProjectTriggers().filter(t => ['pushMorning', 'pushEvening'].indexOf(t.getHandlerFunction()) >= 0).forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('pushMorning').timeBased().everyDays(1).atHour(8).inTimezone(PUSH_TZ).create();
+  ScriptApp.newTrigger('pushEvening').timeBased().everyDays(1).atHour(20).inTimezone(PUSH_TZ).create();
+  return 'Paleidimai sukurti: 08 ir 20 val.';
+}
+// Testas: išsiunčia priminimą tik Tomui
+function testPush() {
+  return 'Išsiųsta į ' + sendPushTo_('Tomas', '🔔 Sporto Lyga', 'Priminimai veikia! ✅', 'test') + ' įrenginį(-ius).';
 }

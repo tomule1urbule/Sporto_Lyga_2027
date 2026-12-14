@@ -520,6 +520,14 @@ h2{font-size:17px;letter-spacing:.04em;margin-bottom:8px}
 .wcard .wc-l i{font-style:normal;font-size:13px;width:18px;flex:none;text-align:center}
 .wcard .wc-l b{font-weight:650;color:#1d232b}
 .wcard .wc-f{font-size:12.5px;color:#5c5545;margin-top:8px;padding-top:7px;border-top:1px solid #F2E6C4}
+.push-card{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 16px}
+.push-card .pc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.35}
+.push-card .pc-t span{color:var(--muted);font-size:12.5px}
+.push-card .pc-b{display:flex;flex-direction:column;gap:6px;flex:none}
+.pc-on{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.pc-no{background:none;border:0;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;padding:2px}
+#push-toggle{margin-top:4px}
+#push-toggle.off{background:transparent;color:inherit;border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -622,6 +630,10 @@ h2{font-size:17px;letter-spacing:.04em;margin-bottom:8px}
   <div class="tab" id="tab-board" data-tab="board">
     <section id="finale" aria-label="Sezono rezultatai" hidden></section>
     <section id="bonus-sec" aria-label="Bonuso diena" hidden></section>
+    <div class="push-card" id="push-card" hidden>
+      <div class="pc-t"><b>🔔 Priminimai telefone</b><span>Bonuso dienos rytą ir jei 2 dienas nieko neįrašei.</span></div>
+      <div class="pc-b"><button type="button" class="pc-on" id="push-on">Įjungti</button><button type="button" class="pc-no" id="push-no">Ne, ačiū</button></div>
+    </div>
     <section aria-labelledby="h-board">
       <div class="h2row"><h2 id="h-board">Turnyrinė lentelė</h2><span class="seg" role="group" aria-label="Lentelės laikotarpis"><button type="button" id="bm-season" aria-pressed="true">Sezonas</button><button type="button" id="bm-week" aria-pressed="false">Ši savaitė</button></span><span class="hbtns"><button class="info rec-btn" id="rec-btn" type="button" aria-label="Lygos rekordai" title="Lygos rekordai">🏆</button><button class="info" id="info-btn" type="button" aria-label="Kaip skaičiuojami taškai" title="Kaip skaičiuojami taškai">i</button></span></div>
       <p class="boardnote" id="board-note" hidden></p>
@@ -764,6 +776,11 @@ h2{font-size:17px;letter-spacing:.04em;margin-bottom:8px}
   <h3 class="dlg-sec">Bonusų dienos</h3>
   <p class="sub" style="margin-top:4px">Kiekvieną bonuso dieną galima gauti papildomų taškų. Kiekvienas sportininkas tą patį bonusą gali gauti tik kartą.</p>
   <ul class="blist" id="bonus-list"></ul>
+  <div id="push-sec" hidden>
+    <h3 class="dlg-sec">Priminimai telefone</h3>
+    <p class="sub" style="margin-top:4px" id="push-state"></p>
+    <button type="button" class="pc-on" id="push-toggle" hidden></button>
+  </div>
 </dialog>
 
 <script>
@@ -878,6 +895,72 @@ function lastLogDay(){ const t = todayStr(); return t > END ? END : t; }
 function seasonClosed(){ return todayStr() > addDays(END, FINAL_LATE); }
 function earliestDate(){ const t = todayStr(), e = addDays(t, t > END ? -FINAL_LATE : -LATE_DAYS); return e > START ? e : START; }
 
+/* ===== Priminimai telefone (Firebase Cloud Messaging) =====
+   Kol FIREBASE_CONFIG ir VAPID_KEY neįrašyti – priminimų funkcija nerodoma. */
+const FIREBASE_CONFIG = null;   // {apiKey:"…", authDomain:"…", projectId:"…", messagingSenderId:"…", appId:"…"}
+const VAPID_KEY = "";           // Firebase → Cloud Messaging → Web Push certificates → Key pair
+const PUSH_KEY = "sl27-push-v1", PUSH_TOK = "sl27-push-tok", PUSH_AT = "sl27-push-at";
+let pushSupported = false, pushBusy = false, fbMsg = null;
+function pushCapable(){ return !!(FIREBASE_CONFIG && VAPID_KEY) && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && (!IS_IOS || IS_STANDALONE); }
+function pushPlatform(){ return IS_IOS ? "ios" : IS_ANDROID ? "android" : "other"; }
+function loadFirebase(){
+  if(fbMsg) return fbMsg;
+  const v = "10.12.2", ld = src => new Promise((res,rej)=>{ const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.append(s); });
+  fbMsg = ld(`https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`)
+    .then(()=>ld(`https://www.gstatic.com/firebasejs/${v}/firebase-messaging-compat.js`))
+    .then(()=>{ if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG); return firebase.messaging(); });
+  fbMsg.catch(()=>{ fbMsg = null; });
+  return fbMsg;
+}
+async function pushToken(){
+  const reg = await navigator.serviceWorker.ready, m = await loadFirebase();
+  return m.getToken({vapidKey: VAPID_KEY, serviceWorkerRegistration: reg});
+}
+async function savePushToken(){
+  const token = await pushToken();
+  if(!token) throw new Error("token");
+  await apiPost({action:"pushSub", athlete:ME, token, platform:pushPlatform()});
+  lsSet(PUSH_TOK, token); lsSet(PUSH_AT, String(Date.now()));
+}
+/* Įjungiama tik paspaudus mygtuką (iPhone kitaip neleidžia paklausti leidimo) */
+async function enablePush(){
+  if(!ME || pushBusy) return; pushBusy = true; renderPush();
+  try{
+    const perm = await Notification.requestPermission();
+    if(perm !== "granted"){ lsSet(PUSH_KEY, "no"); return; }
+    await savePushToken(); lsSet(PUSH_KEY, "on");
+  }catch(_){ alert("Nepavyko įjungti priminimų. Pabandyk dar kartą vėliau."); }
+  finally{ pushBusy = false; renderPush(); }
+}
+async function disablePush(){
+  if(pushBusy) return; pushBusy = true; renderPush();
+  const t = lsGet(PUSH_TOK);
+  try{ if(t) await apiPost({action:"pushUnsub", token:t}); }catch(_){}
+  try{ const m = await loadFirebase(); await m.deleteToken(); }catch(_){}
+  lsSet(PUSH_KEY, "off"); lsSet(PUSH_TOK, ""); pushBusy = false; renderPush();
+}
+/* Kas kelias valandas žetonas atnaujinamas – iPhone jį kartais pameta */
+function refreshPush(){
+  if(!pushSupported || !ME || !pushCapable() || lsGet(PUSH_KEY) !== "on" || Notification.permission !== "granted" || pushBusy) return;
+  if(Date.now() - Number(lsGet(PUSH_AT) || 0) < 6*3600e3) return;
+  lsSet(PUSH_AT, String(Date.now()));
+  savePushToken().catch(()=>{});
+}
+function renderPush(){
+  const on = lsGet(PUSH_KEY) === "on", st = lsGet(PUSH_KEY), cap = pushCapable();
+  const perm = ("Notification" in window) ? Notification.permission : "denied";
+  $("push-card").hidden = !(pushSupported && cap && ME && !st && perm !== "denied");
+  $("push-on").disabled = pushBusy;
+  const sec = $("push-sec"); sec.hidden = !(pushSupported && FIREBASE_CONFIG && ME);
+  if(sec.hidden) return;
+  const btn = $("push-toggle"), txt = $("push-state");
+  btn.hidden = true; btn.disabled = pushBusy;
+  if(!cap) txt.textContent = IS_IOS && !IS_STANDALONE ? "Priminimai veikia tik įdiegtoje programėlėje (pridėtoje į pradžios ekraną)." : "Šis telefonas ar naršyklė priminimų nepalaiko.";
+  else if(perm === "denied") txt.textContent = "Priminimai užblokuoti telefono nustatymuose. Įjunk pranešimus „Sporto Lyga“ programėlei ir grįžk čia.";
+  else if(on && perm === "granted"){ txt.textContent = "Įjungta: bonuso dienos rytą (8–9 val.) ir vakare (20–21 val.), jei 2 dienas nieko neįrašei."; btn.hidden = false; btn.textContent = "Išjungti priminimus"; btn.className = "pc-on off"; }
+  else { txt.textContent = "Išjungta. Priminimai ateina bonuso dienos rytą ir vakare, jei 2 dienas nieko neįrašei."; btn.hidden = false; btn.textContent = "Įjungti priminimus"; btn.className = "pc-on"; }
+}
+
 let ME = null;
 let entries = [], feedLimit = 25, pendingDelete = null, busy = false;
 let calMonth = null, calSel = null;
@@ -946,6 +1029,7 @@ async function refresh(){
     if(Date.now() > statusHold) $("status").textContent = n ? `${n} ${plural(n,"veikla","veiklos","veiklų")} · atnaujinama automatiškai` : (todayStr() < START ? `Startas – ${prettyDate(START)} 00:00` : "Laukiama pirmos veiklos");
     renderAll();
     maybePostRecap();
+    renderPush(); refreshPush();
   }catch(_){
     $("status").textContent = "Nepavyko prisijungti prie lygos. Bandoma iš naujo…";
   }
@@ -960,6 +1044,7 @@ function applyData(data){
     if(!olderMsgs.length) chatMoreServer = !!data.chatMore;
     messages = [...olderMsgs.filter(m=>!freshIds.has(m.id)), ...fresh].filter(m=>m && m.id && (ATHLETES.includes(m.athlete) || m.athlete===BOT) && (m.text || m.image) && isDue(m))
       .map(m=>({...m, likes:(Array.isArray(m.likes)?m.likes:[]).filter(n=>ATHLETES.includes(n))}));
+    pushSupported = data.pushV === 1;
     likesSupported = data.likesV === 1;
     reactSupported = data.reactV === 1;
     imagesSupported = data.imgV === 1;
@@ -2394,6 +2479,9 @@ renderRules(); setupForm(); setupActPhoto(); setupChat(); setupLogin(); setupIns
 })();
 (()=>{ const d=$("rules-dlg");
   $("info-btn").addEventListener("click",()=>{ if(d.showModal) d.showModal(); else d.setAttribute("open",""); });
+  $("push-on").addEventListener("click", enablePush);
+  $("push-no").addEventListener("click", ()=>{ lsSet(PUSH_KEY, "no"); renderPush(); });
+  $("push-toggle").addEventListener("click", ()=> lsGet(PUSH_KEY) === "on" && Notification.permission === "granted" ? disablePush() : enablePush());
   $("rules-close").addEventListener("click",()=>d.close ? d.close() : d.removeAttribute("open"));
   d.addEventListener("click",ev=>{ if(ev.target===d) d.close(); });
 })();

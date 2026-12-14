@@ -1,5 +1,5 @@
 /* Sporto Lyga 2027 – service worker: programėlė veikia kaip įdiegta, o atnaujinimai pasiekia iškart */
-const CACHE = "sl27-v49";
+const CACHE = "sl27-v50";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png", "./favicon.png"];
 
 self.addEventListener("install", e => {
@@ -18,4 +18,22 @@ self.addEventListener("fetch", e => {
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
+});
+
+/* Priminimai telefone: Firebase žinutė parodoma kaip pranešimas */
+self.addEventListener("push", e => {
+  let d = {};
+  try { const j = e.data ? e.data.json() : {}; d = j.data || j.notification || j || {}; } catch (_) {}
+  const title = d.title || "Sporto Lyga";
+  e.waitUntil(self.registration.showNotification(title, {
+    body: d.body || "", icon: "icon-192.png", tag: d.tag || "sl27", renotify: true, data: { url: d.url || "./" }
+  }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "./", self.registration.scope).href;
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => {
+    for (const w of ws) { if (w.url.startsWith(self.registration.scope) && "focus" in w) return w.focus(); }
+    return clients.openWindow(url);
+  }));
 });

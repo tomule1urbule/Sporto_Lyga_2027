@@ -505,6 +505,21 @@ h2{font-size:17px;letter-spacing:.04em;margin-bottom:8px}
 .tot div:not(:first-child){border-left:1px solid var(--line)}
 .tot b{display:block;font-family:var(--f-display);font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
 .tot span{font-size:10.5px;color:var(--muted)}
+.pre-log{text-align:center;padding:26px 20px}
+.pre-log .pre-ico{font-size:40px;line-height:1;margin-bottom:10px}
+.pre-log .pre-t{font-size:17px;margin:0 0 8px}
+.pre-log .pre-s{color:var(--muted);font-size:14px;line-height:1.45;margin:0 0 18px}
+.pre-log .pre-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pre-log .pre-btns button{flex:1 1 140px;max-width:220px;min-height:48px;white-space:nowrap}
+.pre-log .pre-btns .primary{font-size:16px;padding:12px 14px}
+.pre-log .ghost{background:transparent;border:1px solid var(--line,#d6dde3);border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;font-weight:600;color:inherit;cursor:pointer}
+.msgs li.wcard .bubble{background:#FFFCF3;box-shadow:none;border-color:#EFDDA6}
+.wcard .wc-h{font-weight:700;font-size:14px;color:#1d232b;margin-top:2px;text-align:center}
+.wcard .wc-d{font-family:inherit;letter-spacing:0;text-transform:none;text-align:center;font-size:11.5px;color:#8C8168;margin:1px 0 10px}
+.wcard .wc-l{display:flex;gap:8px;align-items:baseline;font-size:12.5px;line-height:1.4;color:#3a4350;padding:2px 0}
+.wcard .wc-l i{font-style:normal;font-size:13px;width:18px;flex:none;text-align:center}
+.wcard .wc-l b{font-weight:650;color:#1d232b}
+.wcard .wc-f{font-size:12.5px;color:#5c5545;margin-top:8px;padding-top:7px;border-top:1px solid #F2E6C4}
 </style>
 </head>
 <body>
@@ -636,7 +651,13 @@ h2{font-size:17px;letter-spacing:.04em;margin-bottom:8px}
   <div class="tab" id="tab-log" data-tab="log" hidden>
     <section aria-labelledby="h-log">
       <h2 id="h-log">Registruoti veiklą</h2>
-      <div class="card">
+      <div class="card pre-log" id="f-pre" hidden>
+        <div class="pre-ico">⏳</div>
+        <p class="pre-t">Veiklas registruoti galėsi nuo <b>sausio&nbsp;1&nbsp;d.</b></p>
+        <p class="pre-s">Iki tol – susipažink su taisyklėmis ir bonusų kalendoriumi. Pirmas bonusas jau sausio 1-ąją: bent 45 min. veiklos – +5 taškai.</p>
+        <div class="pre-btns"><button type="button" class="primary" id="f-pre-rules">Taisyklės</button><button type="button" class="ghost" id="f-pre-cal">Bonusų kalendorius</button></div>
+      </div>
+      <div class="card" id="f-card">
         <form id="form" novalidate>
           <div class="posting-as">Registruoja: <b>–</b></div>
           <div class="editbar" id="f-edit" hidden><span id="f-edit-t"></span><button type="button" class="link" id="f-edit-x">Atšaukti</button></div>
@@ -1172,7 +1193,7 @@ function renderCalendar(all){
   const [Y, M] = calMonth.split("-").map(Number);
   $("cal-title").textContent = `${MONTHS_NOM[M-1]} ${Y}`;
   const grid = $("cal-grid"); grid.innerHTML = "";
-  ["Pr","An","Tr","Kt","Pn","Št","Sk"].forEach(w=>{ const d=document.createElement("div"); d.className="wd"; d.textContent=w; grid.append(d); });
+  ["Pr","An","Tr","Kt","Pn","Št","Sk"].forEach(w=>{ const d=document.createElement("div"); d.className="wc-d"; d.textContent=w; grid.append(d); });
   const first = new Date(Y, M-1, 1), lead = (first.getDay()+6)%7, days = new Date(Y, M, 0).getDate();
   const nb = activeBonuses().filter(b=>bEnd(b) >= t).sort((a,b)=>a.date.localeCompare(b.date))[0];
   const isNext = ds => !!(nb && inB(nb,ds) && ds >= t);
@@ -1326,6 +1347,8 @@ function setupForm(){
   ff.addEventListener("change",()=>{ feedLimit=25; renderFeed(items()); });
   $("more").addEventListener("click",()=>{ feedLimit+=25; renderFeed(items()); });
   $("form").addEventListener("submit",onSubmit);
+  $("f-pre-rules").addEventListener("click",()=>$("info-btn").click());
+  $("f-pre-cal").addEventListener("click",()=>showTab("cal"));
   $("cal-prev").addEventListener("click",()=>shiftMonth(-1));
   $("cal-next").addEventListener("click",()=>shiftMonth(1));
   updatePreview();
@@ -1333,6 +1356,8 @@ function setupForm(){
 /* Programėlė gali likti atidaryta per naktį: jei data nekeista ranka, ji perkeliama į naują dieną */
 let dateDefault = null;
 function syncDefaultDate(){
+  // Iki sezono starto vietoj formos rodoma kortelė (forma atsiranda sausio 1 d. 00:00)
+  const pre = todayStr() < START; $("f-pre").hidden = !pre; $("f-card").hidden = pre;
   const d = lastLogDay(), inp = $("f-date");
   inp.min = earliestDate(); inp.max = d;
   if(!editing && d !== dateDefault && (!inp.value || inp.value === dateDefault || inp.value > d)) inp.value = d;
@@ -1776,8 +1801,27 @@ function renderRecords(el, text){
     el.append(d);
   }
 }
+/* Sveikinimo žinutė (prasideda 👋): kompaktiška, švaresnė kortelė be skyriklių */
+function renderWelcome(el, text){
+  el.textContent = ""; const li = el.closest("li"); if(li) li.classList.add("bcard","wcard");
+  const lines = String(text).split("\n").map(x=>x.trim()).filter(Boolean);
+  const [ht, hd] = lines[0].replace(/^👋\s*/u,"").split(" · ");
+  const h = document.createElement("div"); h.className = "wc-h"; h.textContent = "👋 " + ht; el.append(h);
+  if(hd){ const d = document.createElement("div"); d.className = "wc-d"; d.textContent = hd; el.append(d); }
+  lines.slice(1).forEach((ln,k,arr)=>{
+    const d = document.createElement("div"), m = ln.match(/^(\p{Extended_Pictographic}️?)\s*(.*)$/u);
+    if(!m || (k===arr.length-1 && !ln.includes(":"))){ d.className = "wc-f"; d.textContent = ln; el.append(d); return; }
+    d.className = "wc-l"; d.innerHTML = '<i></i><span><b></b></span>';
+    d.querySelector("i").textContent = m[1];
+    const body = m[2], c = body.indexOf(":");
+    if(c > 0 && c < 30){ d.querySelector("b").textContent = body.slice(0,c) + ":"; d.querySelector("span").append(" " + body.slice(c+1).trim()); }
+    else { d.querySelector("b").remove(); d.querySelector("span").textContent = body; }
+    el.append(d);
+  });
+}
 function renderBotText(el, text){
   if(String(text).startsWith("🏆")) return renderRecords(el, text);
+  if(String(text).startsWith("👋")) return renderWelcome(el, text);
   const rows = botCard(el, text);
   rows.forEach((ln,k)=>{
     const d = document.createElement("div");

@@ -572,3 +572,15 @@ function testAll() {
   console.log('Išsiųsta pranešimų: ' + n);
   return n;
 }
+
+// Testas kitam žaidėjui: 4 pavyzdžiai (pakeisk vardą TEST_TO)
+const TEST_TO = 'Jimiz';
+function testPlayer() {
+  const b1 = PUSH_BONUSES[0], b2 = PUSH_BONUSES[2];
+  let n = sendPushTo_(TEST_TO, '🔔 Sporto Lyga', 'Priminimai veikia! ✅', 'test'); Utilities.sleep(2000);
+  n += sendPushTo_(TEST_TO, '⭐ Bonuso diena: ' + b1.title + ' (+' + b1.pts + ')', b1.text, 'bonus-' + b1.date); Utilities.sleep(2000);
+  n += sendPushTo_(TEST_TO, '⭐ Bonuso diena: ' + b2.title + ' (+' + b2.pts + ')', b2.text, 'bonus-' + b2.date); Utilities.sleep(2000);
+  n += sendPushTo_(TEST_TO, '💤 Sporto Lyga', idleText_(2), 'idle');
+  console.log(TEST_TO + ': išsiųsta pranešimų ' + n);
+  return n;
+}

@@ -897,8 +897,8 @@ function earliestDate(){ const t = todayStr(), e = addDays(t, t > END ? -FINAL_L
 
 /* ===== Priminimai telefone (Firebase Cloud Messaging) =====
    Kol FIREBASE_CONFIG ir VAPID_KEY neįrašyti – priminimų funkcija nerodoma. */
-const FIREBASE_CONFIG = null;   // {apiKey:"…", authDomain:"…", projectId:"…", messagingSenderId:"…", appId:"…"}
-const VAPID_KEY = "";           // Firebase → Cloud Messaging → Web Push certificates → Key pair
+const FIREBASE_CONFIG = {apiKey:"AIzaSyDS_eyoZi5yZgEfLkRZ-LG74qddWNXd4KY", authDomain:"sporto-lyga-2027.firebaseapp.com", projectId:"sporto-lyga-2027", storageBucket:"sporto-lyga-2027.firebasestorage.app", messagingSenderId:"335895857551", appId:"1:335895857551:web:1d0b1af0cd78e51280a3fa"};
+const VAPID_KEY = "BJ1_Do63315d7GECWdnosjCUch5bv2k0_x-4JVbw4MrOJJxRibKAHQZ4Kkr4T4QRIj4rzSmZct0FGUTsTjM_dhk";           // Firebase → Cloud Messaging → Web Push certificates → Key pair
 const PUSH_KEY = "sl27-push-v1", PUSH_TOK = "sl27-push-tok", PUSH_AT = "sl27-push-at";
 let pushSupported = false, pushBusy = false, fbMsg = null;
 function pushCapable(){ return !!(FIREBASE_CONFIG && VAPID_KEY) && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && (!IS_IOS || IS_STANDALONE); }

@@ -422,13 +422,12 @@ const PUSH_BONUSES = [
   { date: '2027-03-11', pts: 10, title: 'Laisvės 90 minučių',        text: 'Viena veikla 90+ min. – +10 taškų.' },
   { date: '2027-03-31', pts: 10, title: 'Foto finišas',              text: 'Paskutinė diena! 30 000 žingsnių – +10 taškų.' }
 ];
-// Vakaro priminimo tekstai (parenkami pagal dieną, kad nesikartotų)
-const IDLE_TEXTS = [
-  'Jau 2 dienos be veiklos. Vakarinis pasivaikščiojimas irgi skaičiuojasi 😉',
-  'Sofa pasiilgo tavęs mažiau nei lentelė. 2 dienos be taškų!',
-  'Laikrodis sako, kad ilsiesi jau 2 dienas. Gal šiandien bent 3 km?',
-  'Pamiršai įrašyti? Vakarykštę veiklą dar gali pridėti iki rytojaus vakaro.'
-];
+// Vakaro priminimo tekstas (dienų skaičius keičiasi: 2, 4, 6…)
+function idleText_(gap) {
+  const a = gap % 10, b = gap % 100;
+  const w = (a === 1 && b !== 11) ? 'diena' : (a >= 2 && a <= 9 && (b < 12 || b > 19)) ? 'dienos' : 'dienų';
+  return 'Jau ' + gap + ' ' + w + ' be veiklos. Vakarinis pasivaikščiojimas irgi skaičiuojasi 😉';
+}
 
 function pushSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -533,7 +532,7 @@ function pushEvening() {
   names.forEach(a => {
     const gap = dayGap_(lastDay[a] || before, today);
     if (gap < 2 || gap % 2 !== 0) return;
-    n += sendPushTo_(a, '💤 Sporto Lyga', IDLE_TEXTS[(dayGap_(SEASON_START, today) + a.length) % IDLE_TEXTS.length], 'idle');
+    n += sendPushTo_(a, '💤 Sporto Lyga', idleText_(gap), 'idle');
   });
   return n;
 }
@@ -559,7 +558,7 @@ function testExamples() {
   Utilities.sleep(3000);
   n += sendPushTo_('Tomas', '⭐ Bonuso diena: ' + b2.title + ' (+' + b2.pts + ')', b2.text, 'bonus-' + b2.date);
   Utilities.sleep(3000);
-  n += sendPushTo_('Tomas', '💤 Sporto Lyga', IDLE_TEXTS[1], 'idle');
+  n += sendPushTo_('Tomas', '💤 Sporto Lyga', idleText_(2), 'idle');
   console.log('Išsiųsta pranešimų: ' + n);
   return n;
 }

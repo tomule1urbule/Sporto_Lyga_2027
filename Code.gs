@@ -422,11 +422,29 @@ const PUSH_BONUSES = [
   { date: '2027-03-11', pts: 10, title: 'Laisvės 90 minučių',        text: 'Viena veikla 90+ min. – +10 taškų.' },
   { date: '2027-03-31', pts: 10, title: 'Foto finišas',              text: 'Paskutinė diena! 30 000 žingsnių – +10 taškų.' }
 ];
-// Vakaro priminimo tekstas (dienų skaičius keičiasi: 2, 4, 6…)
-function idleText_(gap) {
-  const a = gap % 10, b = gap % 100;
-  const w = (a === 1 && b !== 11) ? 'diena' : (a >= 2 && a <= 9 && (b < 12 || b > 19)) ? 'dienos' : 'dienų';
-  return 'Jau ' + gap + ' ' + w + ' be veiklos. Vakarinis pasivaikščiojimas irgi skaičiuojasi 😉';
+// Vakaro priminimai: po 3 dienų be veiklos, tada nuo 5-os dienos – kasdien. Kuo ilgiau, tuo „griežčiau“.
+function dienu_(n) { const a = n % 10, b = n % 100; return (a === 1 && b !== 11) ? 'diena' : (a >= 2 && a <= 9 && (b < 12 || b > 19)) ? 'dienos' : 'dienų'; }
+const IDLE_MSGS = {
+  3:  ['💤 Sporto Lyga', 'Jau 3 dienos be veiklos. Vakarinis pasivaikščiojimas irgi skaičiuojasi 😉'],
+  5:  ['😐 Sporto Lyga', '5 dienos be taškų. Lentelė pradeda tave pamiršti.'],
+  6:  ['😬 Sporto Lyga', '6 dienos. Net sofa jau prašo pertraukos nuo tavęs.'],
+  7:  ['🚨 Sporto Lyga', 'Visa savaitė be sporto. Kiti renka taškus, tu – dulkes.'],
+  8:  ['📉 Sporto Lyga', '8 dienos. Tavo vieta lentelėje krenta greičiau nei tavo pulsas.'],
+  9:  ['🧟 Sporto Lyga', '9 dienos. Ar dar gyvas? Įrodyk – bent 3 km šiandien.'],
+  10: ['☠️ Sporto Lyga', '10 dienų. Tavo 20 € jau dalinamas kitiems.']
+};
+const IDLE_LATE = [
+  ['💸 Sporto Lyga', 'Jau {n} {d}. Kiti tave jau vadina lygos rėmėju.'],
+  ['🛋️ Sporto Lyga', 'Jau {n} {d}. Sofa tave oficialiai įsivaikino.'],
+  ['👀 Sporto Lyga', 'Jau {n} {d}. Pokalbiuose jau kalbama apie tave.'],
+  ['⌚ Sporto Lyga', 'Jau {n} {d}. Laikrodis ieško naujo šeimininko.']
+];
+// Grąžina [antraštė, tekstas] arba null, jei tą dieną priminimo nėra
+function idleMsg_(gap) {
+  if (gap < 3 || gap === 4) return null;
+  if (IDLE_MSGS[gap]) return IDLE_MSGS[gap];
+  const m = IDLE_LATE[(gap - 11) % IDLE_LATE.length];
+  return [m[0], m[1].replace('{n}', gap).replace('{d}', dienu_(gap))];
 }
 
 function pushSheet_() {
@@ -514,7 +532,7 @@ function pushMorning() {
   names.forEach(a => { n += sendPushTo_(a, '⭐ Bonuso diena: ' + b.title + ' (+' + b.pts + ')', b.text, 'bonus-' + b.date); });
   return n;
 }
-// Vakaras (20–21 val.): priminimas, jei žaidėjas 2 dienas iš eilės nieko neįrašė (vėliau – kas 2 dienas)
+// Vakaras (20–21 val.): priminimas po 3 dienų be veiklos, nuo 5-os dienos – kasdien
 function pushEvening() {
   const today = pushDay_(0);
   if (today <= SEASON_START || today > SEASON_END) return 0;
@@ -531,8 +549,9 @@ function pushEvening() {
   let n = 0;
   names.forEach(a => {
     const gap = dayGap_(lastDay[a] || before, today);
-    if (gap < 2 || gap % 2 !== 0) return;
-    n += sendPushTo_(a, '💤 Sporto Lyga', idleText_(gap), 'idle');
+    const msg = idleMsg_(gap);
+    if (!msg) return;
+    n += sendPushTo_(a, msg[0], msg[1], 'idle');
   });
   return n;
 }
@@ -558,17 +577,16 @@ function testExamples() {
   Utilities.sleep(3000);
   n += sendPushTo_('Tomas', '⭐ Bonuso diena: ' + b2.title + ' (+' + b2.pts + ')', b2.text, 'bonus-' + b2.date);
   Utilities.sleep(3000);
-  n += sendPushTo_('Tomas', '💤 Sporto Lyga', idleText_(2), 'idle');
+  n += sendPushTo_('Tomas', idleMsg_(3)[0], idleMsg_(3)[1], 'idle');
   console.log('Išsiųsta pranešimų: ' + n);
   return n;
 }
 
-// Testas: visi priminimų tipai (tik Tomui) – visi 8 bonusų rytai ir vakaro priminimai (2 ir 4 dienos)
+// Testas: visi priminimų tipai (tik Tomui) – visi 8 bonusų rytai ir visi vakaro priminimai
 function testAll() {
   let n = 0;
   PUSH_BONUSES.forEach(b => { n += sendPushTo_('Tomas', '⭐ Bonuso diena: ' + b.title + ' (+' + b.pts + ')', b.text, 'bonus-' + b.date); Utilities.sleep(1500); });
-  n += sendPushTo_('Tomas', '💤 Sporto Lyga', idleText_(2), 'idle-2'); Utilities.sleep(1500);
-  n += sendPushTo_('Tomas', '💤 Sporto Lyga', idleText_(4), 'idle-4');
+  [3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].forEach(g => { const m = idleMsg_(g); n += sendPushTo_('Tomas', m[0], m[1], 'idle-' + g); Utilities.sleep(1500); });
   console.log('Išsiųsta pranešimų: ' + n);
   return n;
 }
@@ -580,7 +598,7 @@ function testPlayer() {
   let n = sendPushTo_(TEST_TO, '🔔 Sporto Lyga', 'Priminimai veikia! ✅', 'test'); Utilities.sleep(2000);
   n += sendPushTo_(TEST_TO, '⭐ Bonuso diena: ' + b1.title + ' (+' + b1.pts + ')', b1.text, 'bonus-' + b1.date); Utilities.sleep(2000);
   n += sendPushTo_(TEST_TO, '⭐ Bonuso diena: ' + b2.title + ' (+' + b2.pts + ')', b2.text, 'bonus-' + b2.date); Utilities.sleep(2000);
-  n += sendPushTo_(TEST_TO, '💤 Sporto Lyga', idleText_(2), 'idle');
+  n += sendPushTo_(TEST_TO, idleMsg_(3)[0], idleMsg_(3)[1], 'idle');
   console.log(TEST_TO + ': išsiųsta pranešimų ' + n);
   return n;
 }

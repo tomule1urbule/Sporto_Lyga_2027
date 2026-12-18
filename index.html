@@ -438,6 +438,7 @@ h2{font-size:17px;letter-spacing:.04em;margin-bottom:8px}
 .wrow{font-size:13.5px}
 .wrow .wb{height:2px}
 .lastweek{font-size:12px;padding-top:8px}
+.wmore{align-self:flex-start;font-size:13px}
 /* Lenktynės */
 .chartbox{padding:10px 8px 8px}
 .lg-btn{padding:1px 8px;font-size:12px}
@@ -635,13 +636,12 @@ h2{font-size:17px;letter-spacing:.04em;margin-bottom:8px}
       <div class="pc-b"><button type="button" class="pc-on" id="push-on">Įjungti</button><button type="button" class="pc-no" id="push-no">Ne, ačiū</button></div>
     </div>
     <section aria-labelledby="h-board">
-      <div class="h2row"><h2 id="h-board">Turnyrinė lentelė</h2><span class="seg" role="group" aria-label="Lentelės laikotarpis"><button type="button" id="bm-season" aria-pressed="true">Sezonas</button><button type="button" id="bm-week" aria-pressed="false">Ši savaitė</button></span><span class="hbtns"><button class="info rec-btn" id="rec-btn" type="button" aria-label="Lygos rekordai" title="Lygos rekordai">🏆</button><button class="info" id="info-btn" type="button" aria-label="Kaip skaičiuojami taškai" title="Kaip skaičiuojami taškai">i</button></span></div>
-      <p class="boardnote" id="board-note" hidden></p>
+      <div class="h2row"><h2 id="h-board">Turnyrinė lentelė</h2><span class="hbtns"><button class="info rec-btn" id="rec-btn" type="button" aria-label="Lygos rekordai" title="Lygos rekordai">🏆</button><button class="info" id="info-btn" type="button" aria-label="Kaip skaičiuojami taškai" title="Kaip skaičiuojami taškai">i</button></span></div>
       <div class="board" id="board"></div>
       <p class="hint">Paspausk ant vardo – pamatysi statistiką.</p>
     </section>
     <section aria-labelledby="h-week">
-      <div class="h2row"><h2 id="h-week">Savaitės lyderis</h2><span class="weekrange" id="week-range"></span></div>
+      <div class="h2row"><h2 id="h-week">Savaitės statistika</h2><span class="weekrange" id="week-range"></span></div>
       <div class="card week" id="week"></div>
     </section>
     <section aria-labelledby="h-race">
@@ -1119,14 +1119,9 @@ function renderClock(){
 }
 
 /* ---------- Turnyrinė lentelė ---------- */
-let boardMode = "season";
-function setBoardMode(m){ boardMode = m; $("bm-season").setAttribute("aria-pressed", m==="season"); $("bm-week").setAttribute("aria-pressed", m==="week"); renderAll(); }
 function renderBoard(allIn){
   const ACT = active();
-  const wk = boardMode==="week", ws = weekStart(seasonRefDay());
-  const all = wk ? allIn.filter(it=>it.date>=ws && it.date<=addDays(ws,6)) : allIn;
-  const note = $("board-note"); note.hidden = !wk;
-  if(wk) note.textContent = `${shortRange(ws)} · ` + (ws < START ? "pirmoji sezono savaitė" : "taškai skaičiuojami nuo pirmadienio");
+  const ws = weekStart(seasonRefDay()), all = allIn;
   const pw = weekTotals(allIn, addDays(ws,-7)), mvp = (addDays(ws,-7) >= weekStart(START) && pw.length) ? pw[0][0] : null;
   const by = Object.fromEntries(ACT.map(a=>[a,{pts:0,sports:{},bonus:0}]));
   for(const it of all){
@@ -1141,7 +1136,7 @@ function renderBoard(allIn){
   board.classList.toggle("compact", order.length >= 8);
   if(!order.length){ const p=document.createElement("p"); p.className="sub"; p.style.margin="12px 0"; p.textContent="Dar niekas neprisijungė. Pasirink savo vardą ir spalvą – atsirasi lentelėje."; board.append(p); return; }
   const top = order[0].pts || 1;
-  const shares = wk ? order.map(()=>0) : prizeShares(order);
+  const shares = prizeShares(order);
   let rank = 0, prev = null;
   order.forEach((r,k)=>{
     if(r.pts !== prev){ rank = k+1; prev = r.pts; }
@@ -1677,7 +1672,6 @@ function renderFeedFilter(){
   const want = '<option value="">Visi</option>' + act.map(a=>`<option>${a}</option>`).join("");
   if(ff.dataset.k !== act.join(",")){ ff.innerHTML = want; ff.dataset.k = act.join(","); ff.value = act.includes(cur) ? cur : ""; }
 }
-document.addEventListener("DOMContentLoaded",()=>{ $("bm-season").onclick=()=>setBoardMode("season"); $("bm-week").onclick=()=>setBoardMode("week"); });
 function maybePostRecap(){
   if(!chatSupported || !ME || busy) return;
   const now = new Date(), t = todayStr();
@@ -2305,6 +2299,7 @@ function weekWins(all){
   return wins;
 }
 function shortRange(ws){ let we = addDays(ws,6); if(we > END) we = END; if(ws < START) ws = START; const [,m1,d1] = ws.split("-").map(Number), [,m2,d2] = we.split("-").map(Number); return m1===m2 ? `${MONTHS[m1-1]} ${d1}–${d2} d.` : `${MONTHS[m1-1]} ${d1} d. – ${MONTHS[m2-1]} ${d2} d.`; }
+let weekExpanded = false;
 function renderWeek(all){
   const ws = weekStart(seasonRefDay()), box = $("week"); box.innerHTML = "";
   $("week-range").textContent = shortRange(ws);
@@ -2322,10 +2317,15 @@ function renderWeek(all){
     ch.querySelector(".cp").textContent = `${tsk(pts)} šią savaitę` + (w[1] ? ` · ${fmt(lead)} daugiau nei ${w[1][0]}` : "");
     box.append(ch);
     const rows = document.createElement("div"); rows.className = "wrows";
-    w.slice(0,5).forEach(([n,v],k)=>{
+    // Pilna savaitės lentelė: visi žaidėjai (ir su 0 tšk.), lygiosios – ta pati vieta
+    const got = Object.fromEntries(w), full = active().map(a=>[a, Math.round((got[a]||0)*10)/10])
+      .sort((x,y)=>y[1]-x[1] || x[0].localeCompare(y[0],"lt"));
+    let rk = 0, pv = null;
+    const ranked = full.map(([n,v],k)=>{ if(v!==pv){ rk=k+1; pv=v; } return [n,v,v>0?rk:"–"]; });
+    (weekExpanded ? ranked : ranked.slice(0,5)).forEach(([n,v,place])=>{
       const r = document.createElement("div"); r.className = "wrow";
       r.innerHTML = '<span class="wr"></span><span class="wn"><span class="dot"></span><span></span></span><span class="wp"></span><span class="wb"><i></i></span>';
-      r.querySelector(".wr").textContent = k+1;
+      r.querySelector(".wr").textContent = place;
       r.querySelector(".dot").style.background = col(n);
       r.querySelector(".wn span:last-child").textContent = n;
       r.querySelector(".wp").textContent = fmt(v);
@@ -2333,6 +2333,13 @@ function renderWeek(all){
       rows.append(r);
     });
     box.append(rows);
+    if(ranked.length > 5){
+      const mb = document.createElement("button"); mb.type = "button"; mb.className = "link wmore";
+      mb.textContent = weekExpanded ? "Rodyti mažiau" : `Rodyti daugiau (${ranked.length})`;
+      mb.setAttribute("aria-expanded", weekExpanded);
+      mb.onclick = ()=>{ weekExpanded = !weekExpanded; renderWeek(items()); };
+      box.append(mb);
+    }
   }
   const prevWs = addDays(ws,-7);
   if(prevWs >= weekStart(START)){

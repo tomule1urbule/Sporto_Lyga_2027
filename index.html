@@ -439,6 +439,12 @@ h2{font-size:17px;letter-spacing:.04em;margin-bottom:8px}
 .wrow .wb{height:2px}
 .lastweek{font-size:12px;padding-top:8px}
 .wmore{align-self:flex-start;font-size:13px}
+.wnav{display:inline-flex;align-items:center;gap:8px;flex:none}
+#h-week{min-width:0;white-space:nowrap}
+
+section[aria-labelledby=h-week] .h2row{flex-wrap:nowrap;gap:8px}
+.warr{width:28px;height:28px;flex:none;border-radius:50%;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-size:16px;font-weight:700;line-height:1;display:grid;place-items:center;padding:0 0 2px}
+.warr:disabled{opacity:.25}
 /* Lenktynės */
 .chartbox{padding:10px 8px 8px}
 .lg-btn{padding:1px 8px;font-size:12px}
@@ -641,7 +647,7 @@ h2{font-size:17px;letter-spacing:.04em;margin-bottom:8px}
       <p class="hint">Paspausk ant vardo – pamatysi statistiką.</p>
     </section>
     <section aria-labelledby="h-week">
-      <div class="h2row"><h2 id="h-week">Savaitės statistika</h2><span class="weekrange" id="week-range"></span></div>
+      <div class="h2row"><h2 id="h-week">Savaitės statistika</h2><span class="wnav"><button type="button" class="warr" id="wk-prev" aria-label="Ankstesnė savaitė" hidden>‹</button><button type="button" class="warr" id="wk-next" aria-label="Kita savaitė" hidden>›</button></span></div>
       <div class="card week" id="week"></div>
     </section>
     <section aria-labelledby="h-race">
@@ -2299,14 +2305,23 @@ function weekWins(all){
   return wins;
 }
 function shortRange(ws){ let we = addDays(ws,6); if(we > END) we = END; if(ws < START) ws = START; const [,m1,d1] = ws.split("-").map(Number), [,m2,d2] = we.split("-").map(Number); return m1===m2 ? `${MONTHS[m1-1]} ${d1}–${d2} d.` : `${MONTHS[m1-1]} ${d1} d. – ${MONTHS[m2-1]} ${d2} d.`; }
-let weekExpanded = false;
+let weekExpanded = false, weekBack = 0;   // weekBack – kiek savaičių atgal žiūrima (0 = ši savaitė)
 function renderWeek(all){
-  const ws = weekStart(seasonRefDay()), box = $("week"); box.innerHTML = "";
-  $("week-range").textContent = shortRange(ws);
+  const cur = weekStart(seasonRefDay()), first = weekStart(START), maxBack = Math.max(0, Math.round((Date.parse(cur)-Date.parse(first))/6048e5));
+  if(weekBack > maxBack) weekBack = maxBack;
+  const ws = addDays(cur, -7*weekBack), past = weekBack > 0, box = $("week"); box.innerHTML = "";
+  const rg = document.createElement("div"); rg.className = "weekrange"; rg.textContent = shortRange(ws) + (past ? "" : " · ši savaitė");
+  box.append(rg);
+  // Rodyklės – tik nuo antros sezono savaitės
+  const pv = $("wk-prev"), nx = $("wk-next");
+  pv.hidden = nx.hidden = maxBack === 0;
+  pv.disabled = weekBack >= maxBack; nx.disabled = weekBack === 0;
+  pv.onclick = ()=>{ if(weekBack < maxBack){ weekBack++; renderWeek(items()); } };
+  nx.onclick = ()=>{ if(weekBack > 0){ weekBack--; renderWeek(items()); } };
   const w = weekTotals(all, ws);
   if(!w.length){
     const p = document.createElement("p"); p.className = "hint"; p.style.margin = "0";
-    p.textContent = "Šią savaitę taškų dar niekas nesurinko. Pirmas užregistravęs veiklą taps lyderiu.";
+    p.textContent = past ? "Tą savaitę taškų niekas nesurinko." : "Šią savaitę taškų dar niekas nesurinko. Pirmas užregistravęs veiklą taps lyderiu.";
     box.append(p);
   } else {
     const [name, pts] = w[0];
@@ -2314,7 +2329,7 @@ function renderWeek(all){
     ch.innerHTML = '<div><div class="cn"></div><div class="cp"></div></div>';
     ch.querySelector(".cn").textContent = name; ch.querySelector(".cn").style.color = col(name);
     const lead = w[1] ? pts - w[1][1] : 0;
-    ch.querySelector(".cp").textContent = `${tsk(pts)} šią savaitę` + (w[1] ? ` · ${fmt(lead)} daugiau nei ${w[1][0]}` : "");
+    ch.querySelector(".cp").textContent = (past ? `🏆 ${tsk(pts)}` : `${tsk(pts)} šią savaitę`) + (w[1] ? ` · ${fmt(lead)} daugiau nei ${w[1][0]}` : "");
     box.append(ch);
     const rows = document.createElement("div"); rows.className = "wrows";
     // Pilna savaitės lentelė: visi žaidėjai (ir su 0 tšk.), lygiosios – ta pati vieta
@@ -2322,7 +2337,7 @@ function renderWeek(all){
       .sort((x,y)=>y[1]-x[1] || x[0].localeCompare(y[0],"lt"));
     let rk = 0, pv = null;
     const ranked = full.map(([n,v],k)=>{ if(v!==pv){ rk=k+1; pv=v; } return [n,v,v>0?rk:"–"]; });
-    (weekExpanded ? ranked : ranked.slice(0,5)).forEach(([n,v,place])=>{
+    (weekExpanded ? ranked : ranked.filter(x=>x[1]>0).slice(0,5)).forEach(([n,v,place])=>{
       const r = document.createElement("div"); r.className = "wrow";
       r.innerHTML = '<span class="wr"></span><span class="wn"><span class="dot"></span><span></span></span><span class="wp"></span><span class="wb"><i></i></span>';
       r.querySelector(".wr").textContent = place;
@@ -2342,7 +2357,7 @@ function renderWeek(all){
     }
   }
   const prevWs = addDays(ws,-7);
-  if(prevWs >= weekStart(START)){
+  if(!past && prevWs >= weekStart(START)){
     const pw = weekTotals(all, prevWs);
     const lw = document.createElement("div"); lw.className = "lastweek";
     lw.textContent = pw.length ? `Praėjusios savaitės lyderis: ${pw[0][0]} (${tsk(pw[0][1])})` : "Praėjusią savaitę taškų niekas nesurinko.";

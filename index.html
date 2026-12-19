@@ -925,7 +925,9 @@ async function pushToken(){
 async function savePushToken(){
   const token = await pushToken();
   if(!token) throw new Error("token");
+  const old = lsGet(PUSH_TOK);
   await apiPost({action:"pushSub", athlete:ME, token, platform:pushPlatform()});
+  if(old && old !== token) apiPost({action:"pushUnsub", token:old}).catch(()=>{});   // senas to paties telefono žetonas nebereikalingas
   lsSet(PUSH_TOK, token); lsSet(PUSH_AT, String(Date.now()));
 }
 /* Įjungiama tik paspaudus mygtuką (iPhone kitaip neleidžia paklausti leidimo) */
@@ -945,14 +947,24 @@ async function disablePush(){
   try{ const m = await loadFirebase(); await m.deleteToken(); }catch(_){}
   lsSet(PUSH_KEY, "off"); lsSet(PUSH_TOK, ""); pushBusy = false; renderPush();
 }
-/* Kas kelias valandas žetonas atnaujinamas – iPhone jį kartais pameta */
+/* Kas kelias valandas žetonas atnaujinamas – iPhone jį kartais pameta.
+   Jei telefonas leidimą dar turi, bet programėlės įrašas dingo (išvalyti duomenys) – priminimai tyliai atkuriami, neklausiant iš naujo. */
+function pushHeal(){
+  const st = lsGet(PUSH_KEY);
+  if(st === "on" || st === "off" || !("Notification" in window) || Notification.permission !== "granted") return false;
+  lsSet(PUSH_KEY, "on"); lsSet(PUSH_AT, "0"); return true;
+}
 function refreshPush(){
-  if(!pushSupported || !ME || !pushCapable() || lsGet(PUSH_KEY) !== "on" || Notification.permission !== "granted" || pushBusy) return;
+  if(!pushSupported || !ME || !pushCapable() || pushBusy) return;
+  if(pushHeal()) renderPush();
+  try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(_){}   // prašoma, kad telefonas neištrintų programėlės duomenų
+  if(lsGet(PUSH_KEY) !== "on" || Notification.permission !== "granted") return;
   if(Date.now() - Number(lsGet(PUSH_AT) || 0) < 6*3600e3) return;
   lsSet(PUSH_AT, String(Date.now()));
   savePushToken().catch(()=>{});
 }
 function renderPush(){
+  if(pushSupported && ME && pushCapable()) pushHeal();
   const on = lsGet(PUSH_KEY) === "on", st = lsGet(PUSH_KEY), cap = pushCapable();
   const perm = ("Notification" in window) ? Notification.permission : "denied";
   $("push-card").hidden = pushBusy || !(pushSupported && cap && ME && !st && perm !== "denied");
@@ -963,6 +975,7 @@ function renderPush(){
   btn.hidden = true; btn.disabled = pushBusy;
   if(!cap) txt.textContent = IS_IOS && !IS_STANDALONE ? "Priminimai veikia tik įdiegtoje programėlėje (pridėtoje į pradžios ekraną)." : "Šis telefonas ar naršyklė priminimų nepalaiko.";
   else if(perm === "denied") txt.textContent = "Priminimai užblokuoti telefono nustatymuose. Įjunk pranešimus „Sporto Lyga“ programėlei ir grįžk čia.";
+  else if(on && perm !== "granted"){ txt.textContent = "Telefonas atšaukė leidimą rodyti pranešimus, todėl priminimai neateina. Paspausk ir leisk vėl."; btn.hidden = false; btn.textContent = "Įjungti priminimus"; btn.className = "pc-on"; }
   else if(on && perm === "granted"){ txt.textContent = "Įjungta: bonuso dienos rytą (8–9 val.) ir vakare (20–21 val.), jei 3 dienas iš eilės nieko neįrašei."; btn.hidden = false; btn.textContent = "Išjungti priminimus"; btn.className = "pc-on off"; }
   else { txt.textContent = "Išjungta. Priminimai ateina bonuso dienos rytą ir vakare, jei 3 dienas iš eilės nieko neįrašei."; btn.hidden = false; btn.textContent = "Įjungti priminimus"; btn.className = "pc-on"; }
 }

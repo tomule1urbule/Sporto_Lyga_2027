@@ -405,7 +405,7 @@ function doPost(e) {
 // ===== Priminimai telefone (Firebase Cloud Messaging) =====
 // Nustatymas (vieną kartą):
 //  1. Project Settings → Script Properties: FCM_SERVICE_ACCOUNT = visas Firebase paslaugos paskyros JSON failo turinys.
-//  2. Paleisti installPushTriggers() – sukuria rytinį (08–09 val.) ir vakarinį (20–21 val.) paleidimą.
+//  2. Paleisti installPushTriggers() – sukuria rytinį (08–09 val.), vakarinį (20–21 val.) ir Pokalbių (kas minutę) paleidimą.
 //  3. Patikrinti: įsijungus priminimus telefone, paleisti testPush().
 const PUSH_SHEET = 'Pranešimai';
 const PUSH_HEADERS = ['athlete', 'token', 'platform', 'updatedAt'];
@@ -499,7 +499,8 @@ function fcmAuth_() {
   return { token: token, project: sa.project_id };
 }
 // Išsiunčia priminimą visiems nurodyto žaidėjo telefonams. Negaliojantys žetonai ištrinami.
-function sendPushTo_(athlete, title, body, tag) {
+// extra – papildomi duomenys pranešimui (pvz., Pokalbių žinutės)
+function sendPushTo_(athlete, title, body, tag, extra) {
   const auth = fcmAuth_();
   let sent = 0;
   pushRows_().filter(r => r.athlete === athlete).forEach(r => {
@@ -507,12 +508,13 @@ function sendPushTo_(athlete, title, body, tag) {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true,
       headers: { Authorization: 'Bearer ' + auth.token },
       payload: JSON.stringify({ message: { token: r.token,
-        data: { title: title, body: body, tag: tag || 'sl27', url: './' },
+        data: Object.assign({ title: title, body: body, tag: tag || 'sl27', url: './' }, extra || {}),
         webpush: { headers: { Urgency: 'high', TTL: '43200' } } } })
     });
     const code = res.getResponseCode();
     if (code === 200) sent++;
-    else if (code === 404 || /UNREGISTERED|INVALID_ARGUMENT/.test(res.getContentText())) removePushToken_(r.token);
+    // Ištrinamas tik tikrai nebegaliojantis žetonas (ne bet kokia klaida)
+    else if (code === 404 || /UNREGISTERED|registration token is not a valid/i.test(res.getContentText())) removePushToken_(r.token);
     else console.log('FCM klaida ' + code + ': ' + res.getContentText());
   });
   return sent;
@@ -557,12 +559,67 @@ function pushEvening() {
 }
 // Paleisti vieną kartą iš redaktoriaus: sukuria kasdienius paleidimus (seni ištrinami)
 function installPushTriggers() {
-  ScriptApp.getProjectTriggers().filter(t => ['pushMorning', 'pushEvening'].indexOf(t.getHandlerFunction()) >= 0).forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.getProjectTriggers().filter(t => ['pushMorning', 'pushEvening', 'pushChat'].indexOf(t.getHandlerFunction()) >= 0).forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('pushMorning').timeBased().everyDays(1).atHour(8).inTimezone(PUSH_TZ).create();
   ScriptApp.newTrigger('pushEvening').timeBased().everyDays(1).atHour(20).inTimezone(PUSH_TZ).create();
-  console.log('Paleidimai sukurti: 08 ir 20 val.');
+  ScriptApp.newTrigger('pushChat').timeBased().everyMinutes(1).create();
+  console.log('Paleidimai sukurti: 08 ir 20 val., Pokalbiai – kas minutę.');
   return 'ok';
 }
+// ===== Pranešimai apie naujas žinutes Pokalbiuose =====
+// Paleidžiama kas minutę: visos per tą minutę atsiradusios žinutės (ir suplanuotos, kurių laikas atėjo)
+// sujungiamos į vieną pranešimą kiekvienam žaidėjui. Savo žinučių žaidėjas negauna.
+const CHAT_PUSH_KEY = 'chat_push_ts';
+function chatLine_(m) {
+  let t = String(m.text || '').replace(/^'/, '').split('\n').map(x => x.trim()).filter(Boolean)[0] || '';
+  if (m.image) t = t ? '📷 ' + t : '📷 Nuotrauka';
+  return t.length > 110 ? t.slice(0, 107) + '…' : t;
+}
+function pushChat() {
+  const props = PropertiesService.getScriptProperties();
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return 0;
+  let fresh = [], now = Date.now();
+  try {
+    // Skaitoma su tuo pačiu užraktu kaip ir įrašymas – kad žinutė nepraslystų tarp dviejų paleidimų
+    const since = Number(props.getProperty(CHAT_PUSH_KEY) || 0);
+    props.setProperty(CHAT_PUSH_KEY, String(now));
+    if (!since) return 0;                       // pirmas paleidimas: senų žinučių nesiunčiam
+    const from = Math.max(since, now - 6 * 3600e3); // jei paleidimai buvo sustoję – ne senesnės nei 6 val.
+    const sh = chatSheet_(), last = sh.getLastRow();
+    if (last < 2) return 0;
+    sh.getRange(2, 1, last - 1, 6).getValues().forEach(r => {
+      if (!r[0]) return;
+      const t = r[3] instanceof Date ? r[3].getTime() : Date.parse(String(r[3] || '').replace(/^'/, ''));
+      if (t > from && t <= now) fresh.push({ t: t, athlete: String(r[1]), text: String(r[2] || ''), image: String(r[5] || '') });
+    });
+  } finally { lock.releaseLock(); }
+  if (!fresh.length) return 0;
+  fresh.sort((a, b) => a.t - b.t);
+  const names = [...new Set(pushRows_().map(r => r.athlete))];
+  let n = 0;
+  names.forEach(a => {
+    const mine = fresh.filter(m => m.athlete !== a);
+    if (!mine.length) return;
+    const lines = mine.map(m => m.athlete + ': ' + chatLine_(m)).slice(-6);
+    const one = mine.length === 1 ? mine[0] : null;
+    const title = one ? '💬 ' + one.athlete : '💬 ' + mine.length + ' naujos žinutės';
+    const body = one ? chatLine_(one) : lines.join('\n');
+    n += sendPushTo_(a, title, body, 'chat', { kind: 'chat', n: String(mine.length), lines: JSON.stringify(lines), who: one ? one.athlete : '', text: one ? chatLine_(one) : '', url: './#chat' });
+  });
+  return n;
+}
+// Testas: pavyzdiniai pranešimai apie žinutes (tik Tomui) – viena žinutė, tada dar dvi (susijungia į „3 naujos žinutės“)
+function testChat() {
+  const a = { athlete: 'Jimiz', text: 'Kas rytoj ryte bėga 10 km? 🏃' };
+  let n = sendPushTo_('Tomas', '💬 Jimiz', chatLine_(a), 'chat', { kind: 'chat', n: '1', lines: JSON.stringify(['Jimiz: ' + chatLine_(a)]), who: 'Jimiz', text: chatLine_(a), url: './#chat' });
+  Utilities.sleep(4000);
+  const l = ['Vyga: Aš! 7:30 prie Santakos', 'Erika: 📷 Nuotrauka'];
+  n += sendPushTo_('Tomas', '💬 2 naujos žinutės', l.join('\n'), 'chat', { kind: 'chat', n: '2', lines: JSON.stringify(l), who: '', text: '', url: './#chat' });
+  console.log('Išsiųsta pranešimų: ' + n);
+  return n;
+}
+
 // Testas: išsiunčia priminimą tik Tomui
 function testPush() {
   const n = sendPushTo_('Tomas', '🔔 Sporto Lyga', 'Priminimai veikia! ✅', 'test');

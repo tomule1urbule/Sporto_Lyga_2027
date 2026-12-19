@@ -976,8 +976,8 @@ function renderPush(){
   if(!cap) txt.textContent = IS_IOS && !IS_STANDALONE ? "Priminimai veikia tik įdiegtoje programėlėje (pridėtoje į pradžios ekraną)." : "Šis telefonas ar naršyklė priminimų nepalaiko.";
   else if(perm === "denied") txt.textContent = "Priminimai užblokuoti telefono nustatymuose. Įjunk pranešimus „Sporto Lyga“ programėlei ir grįžk čia.";
   else if(on && perm !== "granted"){ txt.textContent = "Telefonas atšaukė leidimą rodyti pranešimus, todėl priminimai neateina. Paspausk ir leisk vėl."; btn.hidden = false; btn.textContent = "Įjungti priminimus"; btn.className = "pc-on"; }
-  else if(on && perm === "granted"){ txt.textContent = "Įjungta: bonuso dienos rytą (8–9 val.) ir vakare (20–21 val.), jei 3 dienas iš eilės nieko neįrašei."; btn.hidden = false; btn.textContent = "Išjungti priminimus"; btn.className = "pc-on off"; }
-  else { txt.textContent = "Išjungta. Priminimai ateina bonuso dienos rytą ir vakare, jei 3 dienas iš eilės nieko neįrašei."; btn.hidden = false; btn.textContent = "Įjungti priminimus"; btn.className = "pc-on"; }
+  else if(on && perm === "granted"){ txt.textContent = "Įjungta: naujos žinutės Pokalbiuose, bonuso dienos rytą (8–9 val.) ir vakare (20–21 val.), jei 3 dienas iš eilės nieko neįrašei."; btn.hidden = false; btn.textContent = "Išjungti priminimus"; btn.className = "pc-on off"; }
+  else { txt.textContent = "Išjungta. Įjungus ateina pranešimai apie naujas žinutes Pokalbiuose, bonuso dienos rytą ir vakare, jei 3 dienas iš eilės nieko neįrašei."; btn.hidden = false; btn.textContent = "Įjungti priminimus"; btn.className = "pc-on"; }
 }
 
 let ME = null;
@@ -2472,7 +2472,9 @@ function showTab(name){
     if(seasonClosed()){ $("f-submit").disabled = true; say("Lyga baigėsi – veiklų registracija uždaryta. Ačiū visiems! 🏁"); } }
 }
 function latestOtherMsg(){ return messages.filter(m=>m.athlete!==ME && active().includes(m.athlete)).reduce((mx,m)=>String(m.createdAt)>mx?String(m.createdAt):mx, ""); }
-function markChatSeen(){ const l = messages.reduce((mx,m)=>String(m.createdAt)>mx?String(m.createdAt):mx, ""); if(l) lsSet(SEEN_KEY, l); updateChatDot(); }
+function markChatSeen(){ const l = messages.reduce((mx,m)=>String(m.createdAt)>mx?String(m.createdAt):mx, ""); if(l) lsSet(SEEN_KEY, l); updateChatDot(); clearChatNotes(); }
+/* Atidarius Pokalbius telefono pranešimai apie žinutes nuimami */
+function clearChatNotes(){ try{ navigator.serviceWorker && navigator.serviceWorker.getRegistration().then(r=>r && r.getNotifications({tag:"chat"})).then(ns=>(ns||[]).forEach(n=>n.close())).catch(()=>{}); }catch(_){} }
 function updateChatDot(){
   if(currentTab==="chat" && document.visibilityState==="visible"){ const l = messages.reduce((mx,m)=>String(m.createdAt)>mx?String(m.createdAt):mx, ""); if(l && l > (lsGet(SEEN_KEY)||"")) lsSet(SEEN_KEY, l); }
   const seen = lsGet(SEEN_KEY) || "";
@@ -2484,7 +2486,11 @@ function setupTabs(){
   $("stats-close").addEventListener("click",()=>{ sd.close ? sd.close() : sd.removeAttribute("open"); statsFor = null; });
   sd.addEventListener("click",ev=>{ if(ev.target===sd){ sd.close(); statsFor = null; } });
   sd.addEventListener("close",()=>{ statsFor = null; });
-  showTab(lsGet("sl27-tab") || "board");
+  // Paspaudus pranešimą apie žinutę programėlė atsidaro Pokalbiuose (#chat)
+  const fromNote = location.hash === "#chat";
+  if(fromNote) try{ history.replaceState(null, "", location.pathname + location.search); }catch(_){}
+  showTab(fromNote ? "chat" : (lsGet("sl27-tab") || "board"));
+  if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", ev=>{ if(ev.data && ev.data.go === "chat"){ showTab("chat"); refresh(); } });
 }
 
 /* ---------- Įdiegimas (PWA) ---------- */

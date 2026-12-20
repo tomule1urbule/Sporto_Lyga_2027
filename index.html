@@ -927,7 +927,7 @@ async function savePushToken(){
   if(!token) throw new Error("token");
   const old = lsGet(PUSH_TOK);
   await apiPost({action:"pushSub", athlete:ME, token, platform:pushPlatform()});
-  if(old && old !== token) apiPost({action:"pushUnsub", token:old}).catch(()=>{});   // senas to paties telefono žetonas nebereikalingas
+  if(old && old !== token) apiPost({action:"pushUnsub", token:old, athlete:ME, reason:"pakeistas"}).catch(()=>{});   // senas to paties telefono žetonas nebereikalingas
   lsSet(PUSH_TOK, token); lsSet(PUSH_AT, String(Date.now()));
 }
 /* Įjungiama tik paspaudus mygtuką (iPhone kitaip neleidžia paklausti leidimo) */
@@ -943,7 +943,7 @@ async function enablePush(){
 async function disablePush(){
   if(pushBusy) return; pushBusy = true; renderPush();
   const t = lsGet(PUSH_TOK);
-  try{ if(t) await apiPost({action:"pushUnsub", token:t}); }catch(_){}
+  try{ if(t) await apiPost({action:"pushUnsub", token:t, athlete:ME, reason:"išjungta"}); }catch(_){}
   try{ const m = await loadFirebase(); await m.deleteToken(); }catch(_){}
   lsSet(PUSH_KEY, "off"); lsSet(PUSH_TOK, ""); pushBusy = false; renderPush();
 }
@@ -959,7 +959,7 @@ function refreshPush(){
   if(pushHeal()) renderPush();
   try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(_){}   // prašoma, kad telefonas neištrintų programėlės duomenų
   if(lsGet(PUSH_KEY) !== "on" || Notification.permission !== "granted") return;
-  if(Date.now() - Number(lsGet(PUSH_AT) || 0) < 6*3600e3) return;
+  if(Date.now() - Number(lsGet(PUSH_AT) || 0) < 30*60e3) return;   // kaskart atidarius programėlę (ne dažniau nei kas 30 min.)
   lsSet(PUSH_AT, String(Date.now()));
   savePushToken().catch(()=>{});
 }

@@ -367,7 +367,7 @@ function doPost(e) {
     }
 
     if (body.action === 'pushUnsub') {
-      removePushToken_(String(body.token || ''));
+      removePushToken_(String(body.token || ''), 'programėlė: ' + String(body.reason || 'nenurodyta').slice(0, 20) + (body.athlete ? ' (' + String(body.athlete).slice(0, 20) + ')' : ''));
       return json_({ ok: true });
     }
 
@@ -469,11 +469,22 @@ function savePushToken_(athlete, token, platform) {
   if (hit) sh.getRange(hit.row, 1, 1, 4).setValues(vals);
   else sh.getRange(sh.getLastRow() + 1, 1, 1, 4).setValues(vals);
 }
-function removePushToken_(token) {
+// reason – kodėl ištrinama (įrašoma į lapą „Pranešimų žurnalas“, kad būtų aišku, kodėl žaidėjas nebegauna pranešimų)
+function removePushToken_(token, reason) {
   if (!token) return;
   const sh = pushSheet_();
-  pushRows_().filter(r => r.token === token).reverse().forEach(r => sh.deleteRow(r.row));
+  const hits = pushRows_().filter(r => r.token === token);
+  hits.reverse().forEach(r => sh.deleteRow(r.row));
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let lg = ss.getSheetByName(PUSH_LOG_SHEET);
+    if (!lg) { lg = ss.insertSheet(PUSH_LOG_SHEET); lg.appendRow(['laikas', 'žaidėjas', 'priežastis', 'žetonas']); lg.setFrozenRows(1); }
+    const when = Utilities.formatDate(new Date(), PUSH_TZ, 'yyyy-MM-dd HH:mm:ss');
+    lg.appendRow([when, hits.map(r => r.athlete).join(', ') || '(nebuvo sąraše)', String(reason || '?'), token.slice(0, 12) + '…']);
+    if (lg.getLastRow() > 300) lg.deleteRows(2, lg.getLastRow() - 300);
+  } catch (e) { console.log('Žurnalo klaida: ' + e); }
 }
+const PUSH_LOG_SHEET = 'Pranešimų žurnalas';
 
 // Prieigos raktas Firebase siuntimui (iš paslaugos paskyros, saugomas 50 min.)
 function fcmAuth_() {
@@ -514,7 +525,7 @@ function sendPushTo_(athlete, title, body, tag, extra) {
     const code = res.getResponseCode();
     if (code === 200) sent++;
     // Ištrinamas tik tikrai nebegaliojantis žetonas (ne bet kokia klaida)
-    else if (code === 404 || /UNREGISTERED|registration token is not a valid/i.test(res.getContentText())) removePushToken_(r.token);
+    else if (code === 404 || /UNREGISTERED|registration token is not a valid/i.test(res.getContentText())) removePushToken_(r.token, 'Firebase: ' + code + ' ' + (res.getContentText().match(/UNREGISTERED|not a valid/i) || [''])[0]);
     else console.log('FCM klaida ' + code + ': ' + res.getContentText());
   });
   return sent;

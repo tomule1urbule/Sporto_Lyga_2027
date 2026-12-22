@@ -133,6 +133,14 @@ function sheet_() {
   return sh;
 }
 
+// Pastabų stulpelis (F) – paprastas tekstas, kad Sheets „5:30“ ar „10-12“ nepaverstų data. Nustatoma vieną kartą.
+function noteFormat_(sh) {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('note_fmt') === '1') return;
+  sh.getRange('F:F').setNumberFormat('@');
+  props.setProperty('note_fmt', '1');
+}
+
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -244,6 +252,7 @@ function doPost(e) {
       if (body.sport === 'bonus' && !image) return json_({ ok: false, error: 'photo' });
       const imageId = image ? storeImage_(image) : '';
       // I stulpelis – trukmė minutėmis (nuotolio veikloms), J – veiklos nuotraukos ID
+      noteFormat_(sh);
       sh.appendRow([id, body.athlete, body.sport, amount, date, c.note, new Date().toISOString(), '', minutes, imageId]);
       return json_({ ok: true, id: id, image: imageId });
     }
@@ -271,6 +280,7 @@ function doPost(e) {
           deleteImage_(oldImg);
           imageId = '';
         }
+        noteFormat_(sh);
         sh.getRange(row, 3, 1, 4).setValues([[body.sport, c.amount, c.date, c.note]]);
         sh.getRange(row, 9, 1, 2).setValues([[c.minutes, imageId]]);
         return json_({ ok: true, id: String(body.id), image: imageId });
@@ -289,6 +299,7 @@ function doPost(e) {
       const replyTo = /^[\w-]{1,64}$/.test(String(body.replyTo || '')) ? String(body.replyTo) : '';
       // C ir D stulpeliai suformatuoti kaip tekstas, todėl Sheets jų nepaverčia formule ar data; G – į kurią žinutę atsakoma
       chatSheet_().appendRow([id, body.athlete, text, new Date().toISOString(), '', imageId, replyTo]);
+      chatChanged_();
       return json_({ ok: true, id: id, image: imageId });
     }
 
@@ -307,6 +318,7 @@ function doPost(e) {
       const ids = csh.getRange(1, 1, csh.getLastRow(), 1).getValues().map(r => String(r[0]));
       if (ids.indexOf(id) >= 0) return json_({ ok: true, id: id, exists: true });
       csh.appendRow([id, 'Sporto Lyga', text, new Date().toISOString(), '', '', '']);
+      chatChanged_();
       return json_({ ok: true, id: id });
     }
 
@@ -510,11 +522,11 @@ function fcmAuth_() {
   return { token: token, project: sa.project_id };
 }
 // Išsiunčia priminimą visiems nurodyto žaidėjo telefonams. Negaliojantys žetonai ištrinami.
-// extra – papildomi duomenys pranešimui (pvz., Pokalbių žinutės)
-function sendPushTo_(athlete, title, body, tag, extra) {
+// extra – papildomi duomenys pranešimui (pvz., Pokalbių žinutės); phones – jau perskaitytas telefonų sąrašas (nebūtina)
+function sendPushTo_(athlete, title, body, tag, extra, phones) {
   const auth = fcmAuth_();
   let sent = 0;
-  pushRows_().filter(r => r.athlete === athlete).forEach(r => {
+  (phones || pushRows_()).filter(r => r.athlete === athlete).forEach(r => {
     const res = UrlFetchApp.fetch('https://fcm.googleapis.com/v1/projects/' + auth.project + '/messages:send', {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true,
       headers: { Authorization: 'Bearer ' + auth.token },
@@ -586,15 +598,22 @@ function chatLine_(m) {
   if (m.image) t = t ? '📷 ' + t : '📷 Nuotrauka';
   return t.length > 110 ? t.slice(0, 107) + '…' : t;
 }
+// Kad paleidimas kas minutę neišnaudotų „Google“ dienos limito (90 min. per parą), lapas skaitomas tik kai yra ko ieškoti:
+//  - įrašyta nauja žinutė (chat_dirty), atėjo suplanuotos žinutės laikas (chat_next)
+//  - arba praėjo 10 min. nuo paskutinio skaitymo (žinutės, įrašytos tiesiai į lapą).
+const CHAT_RESCAN_MS = 10 * 60e3;
+function chatChanged_() { PropertiesService.getScriptProperties().setProperty('chat_dirty', '1'); }
 function pushChat() {
   const props = PropertiesService.getScriptProperties();
+  const st = props.getProperties(), t0 = Date.now(), next = Number(st.chat_next || 0);
+  if (st.chat_dirty !== '1' && !(next && next <= t0) && t0 - Number(st[CHAT_PUSH_KEY] || 0) < CHAT_RESCAN_MS) return 0;
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return 0;
-  let fresh = [], now = Date.now();
+  let fresh = [], now = Date.now(), upcoming = 0;
   try {
     // Skaitoma su tuo pačiu užraktu kaip ir įrašymas – kad žinutė nepraslystų tarp dviejų paleidimų
     const since = Number(props.getProperty(CHAT_PUSH_KEY) || 0);
-    props.setProperty(CHAT_PUSH_KEY, String(now));
+    props.setProperties({ [CHAT_PUSH_KEY]: String(now), chat_dirty: '0', chat_next: '0' });
     if (!since) return 0;                       // pirmas paleidimas: senų žinučių nesiunčiam
     const from = Math.max(since, now - 6 * 3600e3); // jei paleidimai buvo sustoję – ne senesnės nei 6 val.
     const sh = chatSheet_(), last = sh.getLastRow();
@@ -602,12 +621,14 @@ function pushChat() {
     sh.getRange(2, 1, last - 1, 6).getValues().forEach(r => {
       if (!r[0]) return;
       const t = r[3] instanceof Date ? r[3].getTime() : Date.parse(String(r[3] || '').replace(/^'/, ''));
+      if (t > now && (!upcoming || t < upcoming)) upcoming = t;
       if (t > from && t <= now) fresh.push({ t: t, athlete: String(r[1]), text: String(r[2] || ''), image: String(r[5] || '') });
     });
+    if (upcoming) props.setProperty('chat_next', String(upcoming));
   } finally { lock.releaseLock(); }
   if (!fresh.length) return 0;
   fresh.sort((a, b) => a.t - b.t);
-  const names = [...new Set(pushRows_().map(r => r.athlete))];
+  const phones = pushRows_(), names = [...new Set(phones.map(r => r.athlete))];
   let n = 0;
   names.forEach(a => {
     const mine = fresh.filter(m => m.athlete !== a);
@@ -616,7 +637,7 @@ function pushChat() {
     const one = mine.length === 1 ? mine[0] : null;
     const title = one ? '💬 ' + one.athlete : '💬 ' + mine.length + ' naujos žinutės';
     const body = one ? chatLine_(one) : lines.join('\n');
-    n += sendPushTo_(a, title, body, 'chat', { kind: 'chat', n: String(mine.length), lines: JSON.stringify(lines), who: one ? one.athlete : '', text: one ? chatLine_(one) : '', url: './#chat' });
+    n += sendPushTo_(a, title, body, 'chat', { kind: 'chat', n: String(mine.length), lines: JSON.stringify(lines), who: one ? one.athlete : '', text: one ? chatLine_(one) : '', url: './#chat' }, phones);
   });
   return n;
 }

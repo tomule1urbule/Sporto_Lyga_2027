@@ -245,7 +245,9 @@ button{font:inherit;cursor:pointer;border-radius:4px}
 .like .h{font-size:13px}
 .like.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .like:disabled{opacity:.6}
-.likers{font-size:11.5px;color:var(--muted)}
+.like,.react{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.whopop{position:fixed;z-index:40;background:var(--ink);color:var(--bg);border-radius:10px;padding:7px 12px;font-size:13.5px;font-weight:600;line-height:1.5;box-shadow:0 4px 16px rgba(0,0,0,.28);pointer-events:none;white-space:nowrap}
+.whopop[hidden]{display:none}
 .quote{display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid var(--line);padding:1px 8px;margin:3px 0 4px;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .quote b{color:var(--ink);font-weight:600}
 .msgs li.flash .bubble{animation:flash 1.4s ease-out}
@@ -1666,7 +1668,7 @@ function renderFeed(all){
         const b = document.createElement("button"); b.type="button";
         b.className = "react"+(mine?" on":"")+(who.length?"":" pick");
         b.setAttribute("aria-pressed", mine?"true":"false");
-        b.title = who.length ? who.join(", ") : "Reaguoti";
+        if(who.length) b._who = who; else b.title = "Reaguoti";
         b.setAttribute("aria-label", `${em} ${who.length}${who.length?": "+who.join(", "):""}`);
         b.innerHTML = '<span></span><span class="c"></span>';
         b.firstChild.textContent = em; b.lastChild.textContent = who.length ? String(who.length) : "";
@@ -1896,6 +1898,7 @@ function renderChat(){
     lb.innerHTML = '<span class="h"></span><span class="c"></span>';
     lb.querySelector(".h").textContent = mine ? "♥" : "♡";
     lb.querySelector(".c").textContent = likers.length ? String(likers.length) : "Patinka";
+    if(likers.length) lb._who = likers;
     lb.onclick = ()=>toggleLike(m.id);
     lk.append(lb);
     if(replySupported){
@@ -2138,6 +2141,36 @@ function setupChat(){
     finally{ $("c-send").disabled = false; busy = false; refresh(); }
   });
 }
+/* Palaikius nuspaustą patiktuką ar reakciją – parodomi vardai. Dingsta palietus bet kur ar slenkant. */
+(()=>{
+  const pop = document.createElement("div"); pop.className = "whopop"; pop.hidden = true; pop.setAttribute("role","status");
+  document.body.append(pop);
+  let timer = 0, held = false, x0 = 0, y0 = 0;
+  const cancel = ()=>{ clearTimeout(timer); timer = 0; };
+  const hide = ()=>{ cancel(); pop.hidden = true; };
+  const btnOf = e => { const b = e.target.closest && e.target.closest(".like,.react"); return b && b._who ? b : null; };
+  function show(names, r){
+    pop.textContent = "";
+    for(const n of names){ const d = document.createElement("div"); d.textContent = n; pop.append(d); }
+    pop.hidden = false;
+    const w = pop.offsetWidth, h = pop.offsetHeight;
+    pop.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8))+"px";
+    pop.style.top = (r.top - h - 8 >= 8 ? r.top - h - 8 : Math.max(8, Math.min(r.bottom + 8, innerHeight - h - 8)))+"px";
+  }
+  document.addEventListener("pointerdown", e=>{
+    hide(); held = false;
+    const b = btnOf(e); if(!b || e.button || !e.isPrimary) return;
+    x0 = e.clientX; y0 = e.clientY;
+    const names = b._who, r = b.getBoundingClientRect();
+    timer = setTimeout(()=>{ timer = 0; held = true; show(names, r); }, 400);
+  }, true);
+  document.addEventListener("pointermove", e=>{ if(timer && Math.hypot(e.clientX-x0, e.clientY-y0) > 10) cancel(); }, true);
+  for(const t of ["pointerup","pointercancel"]) document.addEventListener(t, cancel, true);
+  document.addEventListener("scroll", hide, true);
+  document.addEventListener("contextmenu", e=>{ if(btnOf(e)) e.preventDefault(); }, true);
+  // Po palaikymo atleidus pirštą patiktukas neturi pasikeisti
+  document.addEventListener("click", e=>{ if(held){ held = false; if(e.target.closest(".like,.react")){ e.preventDefault(); e.stopPropagation(); } } }, true);
+})();
 async function react(id, em){
   if(!ME) return;
   const e = entries.find(x=>x.id===id); if(!e) return;

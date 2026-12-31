@@ -517,14 +517,6 @@ section[aria-labelledby=h-week] .h2row{flex-wrap:nowrap;gap:8px}
 .tot div:not(:first-child){border-left:1px solid var(--line)}
 .tot b{display:block;font-family:var(--f-display);font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
 .tot span{font-size:10.5px;color:var(--muted)}
-.pre-log{text-align:center;padding:26px 20px}
-.pre-log .pre-ico{font-size:40px;line-height:1;margin-bottom:10px}
-.pre-log .pre-t{font-size:17px;margin:0 0 8px}
-.pre-log .pre-s{color:var(--muted);font-size:14px;line-height:1.45;margin:0 0 18px}
-.pre-log .pre-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.pre-log .pre-btns button{flex:1 1 140px;max-width:220px;min-height:48px;white-space:nowrap}
-.pre-log .pre-btns .primary{font-size:16px;padding:12px 14px}
-.pre-log .ghost{background:transparent;border:1px solid var(--line,#d6dde3);border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;font-weight:600;color:inherit;cursor:pointer}
 .msgs li.wcard .bubble{background:#FFFCF3;box-shadow:none;border-color:#EFDDA6}
 .wcard .wc-h{font-weight:700;font-size:14px;color:#1d232b;margin-top:2px;text-align:center}
 .wcard .wc-d{font-family:inherit;letter-spacing:0;text-transform:none;text-align:center;font-size:11.5px;color:#8C8168;margin:1px 0 10px}
@@ -674,12 +666,6 @@ section[aria-labelledby=h-week] .h2row{flex-wrap:nowrap;gap:8px}
   <div class="tab" id="tab-log" data-tab="log" hidden>
     <section aria-labelledby="h-log">
       <h2 id="h-log">Registruoti veiklą</h2>
-      <div class="card pre-log" id="f-pre" hidden>
-        <div class="pre-ico">⏳</div>
-        <p class="pre-t">Veiklas registruoti galėsi nuo <b>sausio&nbsp;1&nbsp;d.</b></p>
-        <p class="pre-s">Iki tol – susipažink su taisyklėmis ir bonusų kalendoriumi. Pirmas bonusas jau sausio 1-ąją: bent 45 min. veiklos – +5 taškai.</p>
-        <div class="pre-btns"><button type="button" class="primary" id="f-pre-rules">Taisyklės</button><button type="button" class="ghost" id="f-pre-cal">Bonusų kalendorius</button></div>
-      </div>
       <div class="card" id="f-card">
         <form id="form" novalidate>
           <div class="posting-as">Registruoja: <b>–</b></div>
@@ -905,6 +891,11 @@ const FINAL_LATE = 3; // po sezono kovo 31 d. veiklas galima įrašyti iki balan
 /* Savaitės rodiniams: iki sezono – pirmoji sezono savaitė, po sezono – paskutinė */
 function seasonRefDay(){ const t = todayStr(); return t < START ? START : t > END ? END : t; }
 function lastLogDay(){ const t = todayStr(); return t > END ? END : t; }
+/* Iki starto forma matoma, bet nieko įrašyti negalima */
+function beforeStart(){ return todayStr() < START; }
+const PRE_TEXT = `Lyga dar neprasidėjo – veiklas registruoti galėsi nuo ${prettyDate(START)}`;
+/* Datos lauko riba: iki starto – šiandiena, kad „min“ nebūtų vėlesnė už „max“ */
+function pickerMin(){ return beforeStart() ? todayStr() : earliestDate(); }
 function seasonClosed(){ return todayStr() > addDays(END, FINAL_LATE); }
 function earliestDate(){ const t = todayStr(), e = addDays(t, t > END ? -FINAL_LATE : -LATE_DAYS); return e > START ? e : START; }
 
@@ -1453,12 +1444,14 @@ function setupForm(){
   const fs = $("f-sport"), ff = $("feed-filter");
   fs.innerHTML = SPORTS.map(s=>`<option value="${s.id}">${s.name}${s.desc ? ` (${s.desc})` : ""}</option>`).join("");
   const t = todayStr();
-  $("f-date").value = dateDefault = lastLogDay(); $("f-date").max = lastLogDay(); $("f-date").min = earliestDate();
+  $("f-date").value = dateDefault = lastLogDay(); $("f-date").max = lastLogDay(); $("f-date").min = pickerMin();
   // iPhone neleidžia apriboti datos pasirinkimo, todėl netinkama data iškart pataisoma
   $("f-date").addEventListener("change", ()=>{
     const d = $("f-date").value, today = lastLogDay(), min = earliestDate();
     // Data nekeičiama tyliai – tik iškart parodoma klaida (išsaugoti vis tiek nepavyks)
-    if(d && d > today) say("Negalima registruoti veiklos ateityje – pasirink šiandienos ar ankstesnę datą.","err");
+    if(beforeStart()) say(PRE_TEXT,"err");
+    else if(d && d > today) say("Negalima registruoti veiklos ateityje – pasirink šiandienos ar ankstesnę datą.","err");
+    else if(d && d < START) say(`Lyga prasideda ${prettyDate(START)} – ankstesnės veiklos neužskaitomos.`,"err");
     else if(d && d < min) say(`Per vėlu: veiklą galima užregistruoti tik per ${LATE_DAYS} dienas (anksčiausia data – ${prettyDate(min)}).`,"err");
     else say("");
   });
@@ -1471,8 +1464,6 @@ function setupForm(){
   ff.addEventListener("change",()=>{ feedLimit=25; renderFeed(items()); });
   $("more").addEventListener("click",()=>{ feedLimit+=25; renderFeed(items()); });
   $("form").addEventListener("submit",onSubmit);
-  $("f-pre-rules").addEventListener("click",()=>$("info-btn").click());
-  $("f-pre-cal").addEventListener("click",()=>{ if(todayStr() < START){ calMonth = START.slice(0,7); calSel = START; renderCalendar(items()); } showTab("cal"); });
   $("cal-prev").addEventListener("click",()=>shiftMonth(-1));
   $("cal-next").addEventListener("click",()=>shiftMonth(1));
   updatePreview();
@@ -1480,12 +1471,11 @@ function setupForm(){
 /* Programėlė gali likti atidaryta per naktį: jei data nekeista ranka, ji perkeliama į naują dieną */
 let dateDefault = null;
 function syncDefaultDate(){
-  // Iki sezono starto vietoj formos rodoma kortelė (forma atsiranda sausio 1 d. 00:00)
-  const pre = todayStr() < START; $("f-pre").hidden = !pre; $("f-card").hidden = pre;
   const d = lastLogDay(), inp = $("f-date");
-  inp.min = earliestDate(); inp.max = d;
+  inp.min = pickerMin(); inp.max = d;
   if(!editing && d !== dateDefault && (!inp.value || inp.value === dateDefault || inp.value > d)) inp.value = d;
   dateDefault = d;
+  if(!beforeStart() && $("f-msg").textContent === PRE_TEXT) say("");   // atėjus sausio 1 d. įspėjimas dingsta
 }
 let confirmSig = null;
 /* Įprastos ribos vienai veiklai: viršijus – paprašoma patvirtinti */
@@ -1578,6 +1568,7 @@ async function onSubmit(ev){
   const amount=low && low.block ? raw : Math.round(raw*100)/100;   // 0,01 km tikslumu
   const t = todayStr(), km = SPORT[sport].unit==="km";
   if(!athlete) return say("Pirmiausia prisijunk – pasirink savo vardą.","err");
+  if(beforeStart()) return say(PRE_TEXT,"err");
   if(!(amount>0)){ (km ? $("f-amount") : $("f-h")).focus(); return say(km ? "Įvesk atstumą kilometrais." : "Įvesk veiklos trukmę (valandas ir/ar minutes).","err"); }
   if(km ? amount>300 : amount>720) return say("Skaičius per didelis vienai veiklai. Pasitikrink.","err");
   const mins = km ? readMins() : amount;

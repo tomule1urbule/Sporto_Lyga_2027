@@ -302,6 +302,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-sp
 .msgs li.bot .nm{color:#B8860B}
 .msgs li.bot .tx{font-size:13.5px;line-height:1.45;white-space:normal}
 .msgs li.bot.bcard .bubble{background:linear-gradient(180deg,#FFF6DC 0%,#FFFDF6 55%,#fff 100%);border:1px solid #EBCB72;border-radius:14px;padding:10px 12px 9px;box-shadow:0 4px 14px rgba(201,147,10,.10);color:#1d232b}
+/* Kortelė visada šviesi – todėl ir jos tekstai bei mygtukai visada šviesios temos spalvų */
+.msgs li.bot.bcard .bubble{--ink:#0E1A24;--muted:#5B6B78;--line:#D9E1E7;--accent:#C8430F}
 .bcard .tx{font-size:13.5px}
 .bcard .bh{text-align:center;font-family:var(--f-display);font-weight:800;font-size:13.5px;letter-spacing:.07em;text-transform:uppercase;color:#A87708;margin-top:2px}
 .bcard .bd{text-align:center;font-size:11.5px;color:#8C8168;margin:1px 0 8px}
@@ -326,7 +328,11 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-sp
 .recap .rf{margin-top:7px;font-weight:600}
 .hbtns{display:flex;gap:8px;flex:none}
 .info.rec-btn{font-style:normal;font-family:inherit;font-weight:400;font-size:15px}
+.rec-list .br{border-top-color:var(--line)}
 .rec-list .br:first-child{border-top:0}
+/* Langas naudoja programėlės temos spalvas (pokalbių kortelė visada šviesi, langas – ne) */
+.rec-list .who,.rec-list .bv b{color:var(--ink)}
+.rec-list .bt small,.rec-list .bv small{color:var(--muted)}
 .rec-list .bv small{white-space:nowrap}
 .info{width:30px;height:30px;flex:none;border-radius:50%;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:16px;line-height:1;display:grid;place-items:center;padding:0}
 .info:hover{background:var(--ink);color:var(--bg)}
